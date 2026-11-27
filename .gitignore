@@ -1,0 +1,17 @@
+# Local builds and test output
+/WindowsPerformance.exe
+/dist/
+/verification/
+/review.txt
+/SHA256SUMS.txt
+*.error.txt
+*.tmp
+
+# Editor settings and local credentials
+.vs/
+*.user
+*.suo
+.env
+.env.*
+*.pfx
+*.p12

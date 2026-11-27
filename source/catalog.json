@@ -1,0 +1,3066 @@
+[
+  {
+    "Id": "transparency",
+    "Title": "Прозрачность окон",
+    "Tab": "Интерфейс",
+    "Group": "Эффекты",
+    "Detail": "Убирает прозрачные фоны меню и панелей. Это может немного снизить нагрузку интерфейса, но не обещает ускорения игр. Сглаживание текста остаётся.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+    "Name": "EnableTransparency",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Выключить прозрачность"
+      },
+      {
+        "Value": "1",
+        "Label": "Включить прозрачность"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "animations",
+    "Title": "Анимация сворачивания окон",
+    "Tab": "Интерфейс",
+    "Group": "Эффекты",
+    "Detail": "Окна сворачиваются без анимации. Вычисления не становятся быстрее, но отклик может ощущаться более быстрым.",
+    "Kind": "String",
+    "Path": "HKCU:\\Control Panel\\Desktop\\WindowMetrics",
+    "Name": "MinAnimate",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Без анимации"
+      },
+      {
+        "Value": "1",
+        "Label": "С анимацией"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "taskbar",
+    "Title": "Анимация панели задач",
+    "Tab": "Интерфейс",
+    "Group": "Эффекты",
+    "Detail": "Убирает анимацию кнопок панели задач. Эффект зависит от версии оболочки Windows.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "Name": "TaskbarAnimations",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Выключить"
+      },
+      {
+        "Value": "1",
+        "Label": "Включить"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "menus",
+    "Title": "Задержка раскрытия меню",
+    "Tab": "Интерфейс",
+    "Group": "Эффекты",
+    "Detail": "Время ожидания перед раскрытием подменю в миллисекундах. Малое значение удобнее не всем. Можно задать своё значение от 0 до 1000; это настройка интерфейса, не скорости программ.",
+    "Kind": "String",
+    "Path": "HKCU:\\Control Panel\\Desktop",
+    "Name": "MenuShowDelay",
+    "Default": "100",
+    "Choices": [
+      {
+        "Value": "100",
+        "Label": "100 мс"
+      },
+      {
+        "Value": "200",
+        "Label": "200 мс"
+      },
+      {
+        "Value": "400",
+        "Label": "400 мс"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 1000
+  },
+  {
+    "Id": "shadows",
+    "Title": "Тень текста значков рабочего стола",
+    "Tab": "Интерфейс",
+    "Group": "Эффекты",
+    "Detail": "Убирает тени подписей значков. На мощной видеокарте выигрыш обычно незаметен; читаемость на некоторых обоях может ухудшиться.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "Name": "ListviewShadow",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Убрать тени"
+      },
+      {
+        "Value": "1",
+        "Label": "Показывать тени"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "extensions",
+    "Title": "Расширения имён файлов",
+    "Tab": "Интерфейс",
+    "Group": "Проводник",
+    "Detail": "Показывает .exe, .txt и другие расширения. Это удобство и прозрачность работы с файлами, а не ускорение.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "Name": "HideFileExt",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Показывать расширения"
+      },
+      {
+        "Value": "1",
+        "Label": "Скрывать известные расширения"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "explorerstart",
+    "Title": "Начальная страница Проводника",
+    "Tab": "Интерфейс",
+    "Group": "Проводник",
+    "Detail": "Выбор между «Этот компьютер» и домашней страницей Проводника. Не удаляет историю и файлы; поддержка зависит от оболочки.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "Name": "LaunchTo",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Этот компьютер"
+      },
+      {
+        "Value": "2",
+        "Label": "Главная / быстрый доступ"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "compact",
+    "Title": "Компактные отступы Проводника",
+    "Tab": "Интерфейс",
+    "Group": "Проводник",
+    "Detail": "Уменьшает отступы в списках файлов. Это настройка внешнего вида, а не производительности. Прямой параметр реестра может зависеть от сборки.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "Name": "UseCompactMode",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Компактно"
+      },
+      {
+        "Value": "0",
+        "Label": "Обычные отступы"
+      }
+    ],
+    "Risk": "Недокументированная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "sw2020",
+    "Title": "Быстрый запуск SOLIDWORKS 2020",
+    "Tab": "Приложения",
+    "Group": "Автозагрузка",
+    "Detail": "Переносит только ярлык быстрого запуска из общей папки автозагрузки в резервную копию. Действует на всех пользователей. SOLIDWORKS не удаляется и не закрывается; первый запуск может стать медленнее. Отсутствие ярлыка подтверждает отсутствие именно этого способа автозапуска.",
+    "Kind": "Shortcut",
+    "Path": "",
+    "Name": "SOLIDWORKS 2020 Быстрый запуск.lnk",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Убрать из общей автозагрузки"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "sw2025",
+    "Title": "Быстрый запуск SOLIDWORKS 2025",
+    "Tab": "Приложения",
+    "Group": "Автозагрузка",
+    "Detail": "Переносит только ярлык быстрого запуска SOLIDWORKS 2025 из общей автозагрузки. Программа не закрывается и не удаляется. Исходный ярлык можно вернуть откатом.",
+    "Kind": "Shortcut",
+    "Path": "",
+    "Name": "SOLIDWORKS 2025 Быстрый запуск.lnk",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Убрать из общей автозагрузки"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "edge_start",
+    "Title": "Ускоренный фоновый запуск Edge",
+    "Tab": "Приложения",
+    "Group": "Microsoft Edge",
+    "Detail": "Запрещает предварительный фоновый запуск браузера. Освобождает фоновые ресурсы, но первый запуск Edge может быть медленнее. Политика может отображаться как «Управляется организацией».",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "StartupBoostEnabled",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/startupboostenabled",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "edge_background",
+    "Title": "Фоновая работа Edge после закрытия",
+    "Tab": "Приложения",
+    "Group": "Microsoft Edge",
+    "Detail": "Останавливает фоновый режим Edge после закрытия последнего окна. Фоновые расширения и уведомления могут перестать работать. Открытые вкладки не закрывает.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "BackgroundModeEnabled",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/backgroundmodeenabled",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "backgroundapps",
+    "Title": "Фоновые приложения Windows",
+    "Tab": "Приложения",
+    "Group": "Политики приложений",
+    "Detail": "Ограничивает фоновое выполнение поддерживаемых приложений Windows. Не является общим запретом фоновых Win32-программ. У приложений могут перестать обновляться данные и уведомления. Это машинная политика.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+    "Name": "LetAppsRunInBackground",
+    "Default": "2",
+    "Choices": [
+      {
+        "Value": "2",
+        "Label": "Принудительно запретить"
+      },
+      {
+        "Value": "0",
+        "Label": "Решает пользователь"
+      },
+      {
+        "Value": "1",
+        "Label": "Принудительно разрешить"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsruninbackground",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "delivery",
+    "Title": "Обмен обновлениями с другими компьютерами",
+    "Tab": "Приложения",
+    "Group": "Доставка обновлений",
+    "Detail": "Режим HTTP без обмена частями обновлений с другими ПК. Обновления Windows и служба доставки сохраняются. В локальной сети загрузки могут стать менее экономными.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+    "Name": "DODownloadMode",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "HTTP без P2P"
+      },
+      {
+        "Value": "1",
+        "Label": "P2P в локальной сети"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-reference",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "telemetry",
+    "Title": "Уровень диагностических данных Windows",
+    "Tab": "Телеметрия",
+    "Group": "Диагностика Windows",
+    "Detail": "Уровень 0 поддерживается Enterprise, Education и Server, в том числе IoT Enterprise LTSC. Для других редакций программа не позволит задать 0. Политика касается диагностических данных Windows и не отключает все сетевые соединения, обновления или телеметрию сторонних приложений. Уменьшается доступная диагностическая информация.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+    "Name": "AllowTelemetry",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Диагностические данные выключены — Enterprise"
+      },
+      {
+        "Value": "1",
+        "Label": "Только обязательные данные"
+      },
+      {
+        "Value": "3",
+        "Label": "Дополнительные данные разрешены"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "feedback",
+    "Title": "Запросы обратной связи",
+    "Tab": "Телеметрия",
+    "Group": "Диагностика Windows",
+    "Detail": "Запрещает приглашения отправить отзыв. Не останавливает работу антивируса или обновлений.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+    "Name": "DoNotShowFeedbackNotifications",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Ограничить / запретить"
+      },
+      {
+        "Value": "0",
+        "Label": "Не ограничивать этой политикой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "limit_dumps",
+    "Title": "Дополнительные диагностические дампы",
+    "Tab": "Телеметрия",
+    "Group": "Диагностика Windows",
+    "Detail": "Ограничивает сбор дополнительных дампов Windows. Отладка некоторых сбоев станет менее подробной. Это не удаляет уже существующие дампы.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+    "Name": "LimitDumpCollection",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Ограничить / запретить"
+      },
+      {
+        "Value": "0",
+        "Label": "Не ограничивать этой политикой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "limit_logs",
+    "Title": "Дополнительные диагностические журналы",
+    "Tab": "Телеметрия",
+    "Group": "Диагностика Windows",
+    "Detail": "Ограничивает дополнительные диагностические журналы Windows. Не удаляет журналы событий и не отключает их службу.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+    "Name": "LimitDiagnosticLogCollection",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Ограничить / запретить"
+      },
+      {
+        "Value": "0",
+        "Label": "Не ограничивать этой политикой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "tailored",
+    "Title": "Персональные советы на основе диагностики",
+    "Tab": "Телеметрия",
+    "Group": "Реклама и история",
+    "Detail": "Запрещает использование диагностических данных для персонализированных советов Windows. Не отключает всю рекламу в браузере и сторонних приложениях.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+    "Name": "DisableTailoredExperiencesWithDiagnosticData",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Запретить"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "advertising",
+    "Title": "Рекламный идентификатор Windows",
+    "Tab": "Телеметрия",
+    "Group": "Реклама и история",
+    "Detail": "Запрещает рекламный идентификатор Windows через политику. Приложения могут использовать другие механизмы идентификации; эта настройка не является сетевым блокировщиком рекламы.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+    "Name": "DisabledByGroupPolicy",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Запретить идентификатор"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-advertisinginfo",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "activityfeed",
+    "Title": "Лента действий Windows",
+    "Tab": "Телеметрия",
+    "Group": "Реклама и история",
+    "Detail": "Управляет лентой действий. На новых сборках часть возможностей уже удалена; записанное значение политики не доказывает дополнительный эффект.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+    "Name": "EnableActivityFeed",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "publishactivity",
+    "Title": "Публикация действий пользователя",
+    "Tab": "Телеметрия",
+    "Group": "Реклама и история",
+    "Detail": "Запрещает приложениям публиковать поддерживаемые действия пользователя в системную ленту. Возможность зависит от сборки и приложения.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+    "Name": "PublishUserActivities",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "uploadactivity",
+    "Title": "Отправка истории действий",
+    "Tab": "Телеметрия",
+    "Group": "Реклама и история",
+    "Detail": "Запрещает отправку поддерживаемых действий пользователя в облако. На современной Windows часть истории действий уже недоступна; прирост производительности не обещается.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+    "Name": "UploadUserActivities",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "werpolicy",
+    "Title": "Отправка отчётов об ошибках",
+    "Tab": "Телеметрия",
+    "Group": "Диагностика Windows",
+    "Detail": "Отключает Windows Error Reporting политикой. Будет меньше данных для диагностики сбоев. Не улучшает производительность исправно работающих программ; применять только при осознанном отказе от этих отчётов.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+    "Name": "Disabled",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Отключить отчёты WER"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить отчёты WER"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/wer/wer-settings",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "task_appraiser",
+    "Title": "Microsoft Compatibility Appraiser",
+    "Tab": "Телеметрия",
+    "Group": "Задачи планировщика",
+    "Detail": "Меняет только разрешение запуска этой задачи. Не удаляет её и не завершает уже выполняющуюся задачу. Может уменьшить фоновый сбор данных; отключение задач совместимости может ухудшить оценку совместимости при обновлениях. На части сборок задача отсутствует. Защищённые задачи могут отказать в доступе — программа сообщит об этом.",
+    "Kind": "Task",
+    "Path": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
+    "Name": "",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить будущие запуски"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить запуски"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/taskschd/registeredtask-enabled",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "task_programdata",
+    "Title": "ProgramDataUpdater",
+    "Tab": "Телеметрия",
+    "Group": "Задачи планировщика",
+    "Detail": "Меняет только разрешение запуска этой задачи. Не удаляет её и не завершает уже выполняющуюся задачу. Может уменьшить фоновый сбор данных; отключение задач совместимости может ухудшить оценку совместимости при обновлениях. На части сборок задача отсутствует. Защищённые задачи могут отказать в доступе — программа сообщит об этом.",
+    "Kind": "Task",
+    "Path": "\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
+    "Name": "",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить будущие запуски"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить запуски"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/taskschd/registeredtask-enabled",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "task_consolidator",
+    "Title": "CEIP Consolidator",
+    "Tab": "Телеметрия",
+    "Group": "Задачи планировщика",
+    "Detail": "Меняет только разрешение запуска этой задачи. Не удаляет её и не завершает уже выполняющуюся задачу. Может уменьшить фоновый сбор данных; отключение задач совместимости может ухудшить оценку совместимости при обновлениях. На части сборок задача отсутствует. Защищённые задачи могут отказать в доступе — программа сообщит об этом.",
+    "Kind": "Task",
+    "Path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
+    "Name": "",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить будущие запуски"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить запуски"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/taskschd/registeredtask-enabled",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "task_usbceip",
+    "Title": "CEIP USB",
+    "Tab": "Телеметрия",
+    "Group": "Задачи планировщика",
+    "Detail": "Меняет только разрешение запуска этой задачи. Не удаляет её и не завершает уже выполняющуюся задачу. Может уменьшить фоновый сбор данных; отключение задач совместимости может ухудшить оценку совместимости при обновлениях. На части сборок задача отсутствует. Защищённые задачи могут отказать в доступе — программа сообщит об этом.",
+    "Kind": "Task",
+    "Path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
+    "Name": "",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить будущие запуски"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить запуски"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/taskschd/registeredtask-enabled",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "task_diskdata",
+    "Title": "DiskDiagnostic Data Collector",
+    "Tab": "Телеметрия",
+    "Group": "Задачи планировщика",
+    "Detail": "Меняет только разрешение запуска этой задачи. Не удаляет её и не завершает уже выполняющуюся задачу. Может уменьшить фоновый сбор данных; отключение задач совместимости может ухудшить оценку совместимости при обновлениях. На части сборок задача отсутствует. Защищённые задачи могут отказать в доступе — программа сообщит об этом.",
+    "Kind": "Task",
+    "Path": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+    "Name": "",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить будущие запуски"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить запуски"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/taskschd/registeredtask-enabled",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "cpu_min",
+    "Title": "Минимальное состояние CPU",
+    "Tab": "Питание",
+    "Group": "Процессор",
+    "Detail": "100% может увеличить расход энергии и нагрев. Это не отключает все C-states и не гарантирует Turbo Boost. Меняет только питание от сети в отдельной копии активной схемы; исходная схема и питание от батареи сохраняются.",
+    "Kind": "Power",
+    "Path": "54533251-82be-4824-96c1-47b60b740d00",
+    "Name": "893dee8e-2bef-41e0-89c6-b55d0929964c",
+    "Default": "100",
+    "Choices": [
+      {
+        "Value": "5",
+        "Label": "5%"
+      },
+      {
+        "Value": "50",
+        "Label": "50%"
+      },
+      {
+        "Value": "100",
+        "Label": "100%"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 0,
+    "Max": 100
+  },
+  {
+    "Id": "cpu_max",
+    "Title": "Максимальное состояние CPU",
+    "Tab": "Питание",
+    "Group": "Процессор",
+    "Detail": "99% на некоторых процессорах ограничивает турборежим; это может уменьшить нагрев ценой скорости. Для максимальной скорости обычно оставляют 100%. Меняет только питание от сети в отдельной копии активной схемы; исходная схема и питание от батареи сохраняются.",
+    "Kind": "Power",
+    "Path": "54533251-82be-4824-96c1-47b60b740d00",
+    "Name": "bc5038f7-23e0-4960-96da-33abaf5935ec",
+    "Default": "100",
+    "Choices": [
+      {
+        "Value": "100",
+        "Label": "100%"
+      },
+      {
+        "Value": "99",
+        "Label": "99%"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 1,
+    "Max": 100
+  },
+  {
+    "Id": "unpark",
+    "Title": "Минимум неприпаркованных ядер",
+    "Tab": "Питание",
+    "Group": "Процессор",
+    "Detail": "100% отключает парковку ядер. Результат зависит от нагрузки и охлаждения; большой нагрев может ухудшить скорость. Не меняет NUMA или привязку процессов. Меняет только питание от сети в отдельной копии активной схемы; исходная схема и питание от батареи сохраняются.",
+    "Kind": "Power",
+    "Path": "54533251-82be-4824-96c1-47b60b740d00",
+    "Name": "0cc5b647-c1df-4637-891a-dec35c318583",
+    "Default": "100",
+    "Choices": [
+      {
+        "Value": "100",
+        "Label": "100% — без парковки"
+      },
+      {
+        "Value": "50",
+        "Label": "50%"
+      },
+      {
+        "Value": "10",
+        "Label": "10%"
+      }
+    ],
+    "Risk": "Экспериментальная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/options-for-core-parking-cpmincores",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 0,
+    "Max": 100
+  },
+  {
+    "Id": "pcie",
+    "Title": "Энергосбережение линии PCI Express",
+    "Tab": "Питание",
+    "Group": "Устройства",
+    "Detail": "Выключение ASPM может снизить задержки переходов питания, но повышает энергопотребление. Меняет только питание от сети в отдельной копии активной схемы; исходная схема и питание от батареи сохраняются.",
+    "Kind": "Power",
+    "Path": "501a4d13-42af-4429-9fd1-a8218c268e20",
+    "Name": "ee12f906-d277-404b-b6da-e5fa1a576df5",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Выключить ASPM"
+      },
+      {
+        "Value": "1",
+        "Label": "Умеренное"
+      },
+      {
+        "Value": "2",
+        "Label": "Максимальное"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 0,
+    "Max": 2
+  },
+  {
+    "Id": "disk_idle",
+    "Title": "Отключение диска после простоя",
+    "Tab": "Питание",
+    "Group": "Устройства",
+    "Detail": "Таймер в секундах. Для HDD режим «никогда» устраняет ожидание раскрутки, но повышает расход энергии и время вращения. Эффект для SSD зависит от драйвера. Меняет только питание от сети в отдельной копии активной схемы; исходная схема и питание от батареи сохраняются.",
+    "Kind": "Power",
+    "Path": "0012ee47-9041-4b5d-9b77-535fba8b1442",
+    "Name": "6738e2c4-e8a5-4a42-b16a-e040e769756e",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Никогда"
+      },
+      {
+        "Value": "300",
+        "Label": "5 минут"
+      },
+      {
+        "Value": "1200",
+        "Label": "20 минут"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 0,
+    "Max": 86400
+  },
+  {
+    "Id": "sleep_ac",
+    "Title": "Автоматический сон от сети",
+    "Tab": "Питание",
+    "Group": "Таймеры",
+    "Detail": "Сон во время длительного рендера может мешать работе. Установка «никогда» не ускоряет расчёты и увеличивает расход энергии при простое. Меняет только питание от сети в отдельной копии активной схемы; исходная схема и питание от батареи сохраняются.",
+    "Kind": "Power",
+    "Path": "238c9fa8-0aad-41ed-83f4-97be242c8f20",
+    "Name": "29f6c1db-86da-48c5-9fdb-f2b67b1f44da",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Никогда"
+      },
+      {
+        "Value": "1800",
+        "Label": "30 минут"
+      },
+      {
+        "Value": "3600",
+        "Label": "1 час"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 0,
+    "Max": 86400
+  },
+  {
+    "Id": "display_ac",
+    "Title": "Отключение экрана от сети",
+    "Tab": "Питание",
+    "Group": "Таймеры",
+    "Detail": "Меняет только таймер экрана; компьютер продолжает работать. Не влияет на FPS и не меняет частоту монитора. Меняет только питание от сети в отдельной копии активной схемы; исходная схема и питание от батареи сохраняются.",
+    "Kind": "Power",
+    "Path": "7516b95f-f776-4464-8c53-06167f40cc99",
+    "Name": "3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Никогда"
+      },
+      {
+        "Value": "600",
+        "Label": "10 минут"
+      },
+      {
+        "Value": "1800",
+        "Label": "30 минут"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 0,
+    "Max": 86400
+  },
+  {
+    "Id": "gamemode",
+    "Title": "Игровой режим Windows",
+    "Tab": "Игры и GPU",
+    "Group": "Игровые функции",
+    "Detail": "Управляет игровым режимом. Эффект зависит от игры и фоновых программ.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\GameBar",
+    "Name": "AutoGameModeEnabled",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Включить"
+      },
+      {
+        "Value": "0",
+        "Label": "Выключить"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "capture",
+    "Title": "Захват экрана Game Bar",
+    "Tab": "Игры и GPU",
+    "Group": "Игровые функции",
+    "Detail": "Меняет пользовательский флаг Game DVR. Для полного отключения отметьте также два дочерних пункта разрешений захвата. Это не настройка OBS, Steam и NVIDIA. Наличие включённого флага не доказывает, что запись сейчас идёт.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\System\\GameConfigStore",
+    "Name": "GameDVR_Enabled",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Выключить Game DVR"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить Game DVR"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "capturepermission",
+    "Title": "Разрешение записи Game Bar",
+    "Tab": "Игры и GPU",
+    "Group": "Игровые функции",
+    "Detail": "Убирает разрешение записи приложений средствами Game Bar. Запись через Win+G может стать недоступной. Для остальных средств записи нужно менять их собственные настройки.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+    "Name": "AppCaptureEnabled",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить захват"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить захват"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "capturehistory",
+    "Title": "Запись прошлых моментов Game Bar",
+    "Tab": "Игры и GPU",
+    "Group": "Игровые функции",
+    "Detail": "Выключает пользовательский флаг фонового сохранения прошлых игровых моментов. Может уменьшить нагрузку только если запись действительно работала.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+    "Name": "HistoricalCaptureEnabled",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Выключить фоновую запись"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить фоновую запись"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "hags",
+    "Title": "Аппаратное планирование GPU (HAGS)",
+    "Tab": "Эксперименты",
+    "Group": "Графика",
+    "Detail": "Прямая запись HwSchMode — недокументированный способ настройки. Включение требует поддержки драйвера и GPU; совпадение реестра не подтверждает фактическую активность. Может как улучшить, так и ухудшить работу игры, OBS или CAD. Проверяйте также в настройках графики Windows.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+    "Name": "HwSchMode",
+    "Default": "2",
+    "Choices": [
+      {
+        "Value": "2",
+        "Label": "Запросить включение"
+      },
+      {
+        "Value": "1",
+        "Label": "Запросить отключение"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить переопределение"
+      }
+    ],
+    "Risk": "Недокументированная",
+    "Source": "https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "mpo",
+    "Title": "Многоплоскостное наложение (MPO)",
+    "Tab": "Эксперименты",
+    "Group": "Графика",
+    "Detail": "Запись OverlayTestMode=5 используется в обходном решении NVIDIA для отключения MPO. Только для проверки мерцаний и проблем композиции. Отключение может повысить энергопотребление и ухудшить поведение рабочего стола. Универсального ускорения нет; нужен перезапуск Windows.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\Dwm",
+    "Name": "OverlayTestMode",
+    "Default": "5",
+    "Choices": [
+      {
+        "Value": "5",
+        "Label": "Отключить MPO"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить переопределение"
+      }
+    ],
+    "Risk": "Экспериментальная",
+    "Source": "https://nvidia.custhelp.com/app/answers/detail/a_id/5157",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "largecache",
+    "Title": "Приоритет системного файлового кэша",
+    "Tab": "Эксперименты",
+    "Group": "Память",
+    "Detail": "Экспериментальная настройка файлового кэша. Значение 0 обычно используют для клиентского сценария. Файл подкачки и NUMA не меняются.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+    "Name": "LargeSystemCache",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "0 — обычное поведение"
+      },
+      {
+        "Value": "1",
+        "Label": "1 — большой системный кэш"
+      }
+    ],
+    "Risk": "Экспериментальная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "executive",
+    "Title": "Выгрузка страниц ядра и драйверов",
+    "Tab": "Эксперименты",
+    "Group": "Память",
+    "Detail": "Сравнительный тест параметра памяти: 0 разрешает обычное управление страницами, 1 удерживает часть компонентов в памяти. Не отключает файл подкачки. Наличие 256 ГБ RAM само по себе не доказывает преимущество 1. Нужна перезагрузка.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+    "Name": "DisablePagingExecutive",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "0 — разрешить обычную выгрузку"
+      },
+      {
+        "Value": "1",
+        "Label": "1 — запретить выгрузку части компонентов"
+      }
+    ],
+    "Risk": "Экспериментальная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "priority",
+    "Title": "Разделение приоритетов CPU",
+    "Tab": "Эксперименты",
+    "Group": "Планировщик",
+    "Detail": "Эксперимент сравнения профилей 0x26 и 0x02. Может изменить отзывчивость и фоновые вычисления. Не является гарантированным ускорением и не закрепляет потоки за сокетами. Не включается в рекомендуемые наборы.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+    "Name": "Win32PrioritySeparation",
+    "Default": "38",
+    "Choices": [
+      {
+        "Value": "38",
+        "Label": "0x26 — тест интерактивного профиля"
+      },
+      {
+        "Value": "2",
+        "Label": "0x02 — исходное значение данного ПК"
+      }
+    ],
+    "Risk": "Экспериментальная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "mmcss",
+    "Title": "Резерв MMCSS для низкоприоритетных задач",
+    "Tab": "Эксперименты",
+    "Group": "Планировщик",
+    "Detail": "Сравнение допустимых значений 10 и 20 для мультимедийного планировщика. Не означает постоянную потерю соответствующего процента CPU в любых программах. Значение 0 не предлагается: Microsoft приводит значения ниже 10 к 20. Может ухудшить фоновые задачи.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+    "Name": "SystemResponsiveness",
+    "Default": "10",
+    "Choices": [
+      {
+        "Value": "10",
+        "Label": "10 — тест"
+      },
+      {
+        "Value": "20",
+        "Label": "20 — обычное значение"
+      }
+    ],
+    "Risk": "Экспериментальная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "searchsuggestions",
+    "Title": "Подсказки поиска оболочки",
+    "Tab": "Эксперименты",
+    "Group": "Оболочка",
+    "Detail": "Политика и её влияние на веб-подсказки поиска менялись между сборками. Прямая запись не гарантирует отключения всех онлайн-результатов. Помечено как недокументированный для текущей оболочки эффект; тестировать отдельно.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+    "Name": "DisableSearchBoxSuggestions",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Отключить подсказки"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить подсказки"
+      }
+    ],
+    "Risk": "Недокументированная",
+    "Source": "",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "search",
+    "Title": "Windows Search",
+    "Tab": "Службы",
+    "Group": "Индексирование",
+    "Detail": "Индексирует файлы и поддерживаемые данные Outlook. Отключение может ухудшить поиск; включайте только если готовы к этому. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "WSearch",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "sysmain",
+    "Title": "SysMain — предварительная загрузка",
+    "Tab": "Службы",
+    "Group": "Индексирование",
+    "Detail": "Предварительно загружает часто используемые данные. Отключение может уменьшить фоновый ввод-вывод или замедлить запуск программ. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "SysMain",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "diagtrack",
+    "Title": "Connected User Experiences and Telemetry",
+    "Tab": "Службы",
+    "Group": "Диагностика",
+    "Detail": "Служба диагностических данных Windows. Отключение сокращает её работу, но не блокирует все соединения Windows и сторонних приложений. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "DiagTrack",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "dmwappush",
+    "Title": "Маршрутизация WAP Push",
+    "Tab": "Службы",
+    "Group": "Диагностика",
+    "Detail": "Используется для WAP Push и некоторых сценариев управления устройством. На управляемом организацией ПК отключение может мешать управлению. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "dmwappushservice",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "wersvc",
+    "Title": "Windows Error Reporting Service",
+    "Tab": "Службы",
+    "Group": "Диагностика",
+    "Detail": "Помогает собирать отчёты о сбоях. После отключения автоматическая диагностика некоторых ошибок будет недоступна. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "WerSvc",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "maps",
+    "Title": "Downloaded Maps Manager",
+    "Tab": "Службы",
+    "Group": "Дополнительные устройства",
+    "Detail": "Обслуживает загруженные карты. После отключения офлайн-карты могут перестать обновляться или работать. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "MapsBroker",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "location",
+    "Title": "Geolocation Service",
+    "Tab": "Службы",
+    "Group": "Дополнительные устройства",
+    "Detail": "Предоставляет приложениям местоположение. Отключение влияет на карты и другие функции геолокации. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "lfsvc",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "spooler",
+    "Title": "Диспетчер печати",
+    "Tab": "Службы",
+    "Group": "Дополнительные устройства",
+    "Detail": "Отключение остановит печать, в том числе часть виртуальных принтеров. При использовании принтера сохраните текущие настройки службы печати. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "Spooler",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "fax",
+    "Title": "Факс",
+    "Tab": "Службы",
+    "Group": "Дополнительные устройства",
+    "Detail": "Отключает службу факса. Обычная печать не должна зависеть от неё, но факсимильные сценарии станут недоступны. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "Fax",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "remote_registry",
+    "Title": "Удалённый реестр",
+    "Tab": "Службы",
+    "Group": "Дополнительные устройства",
+    "Detail": "Отключает удалённое администрирование реестра. Может мешать инвентаризации и администрированию в организации. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "RemoteRegistry",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "retail",
+    "Title": "Демонстрационный режим магазина",
+    "Tab": "Службы",
+    "Group": "Дополнительные устройства",
+    "Detail": "Служба демонстрационного режима. Не нужна большинству домашних рабочих станций; может отсутствовать в LTSC. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "RetailDemo",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "xbox_accessories",
+    "Title": "Xbox Accessory Management",
+    "Tab": "Службы",
+    "Group": "Xbox",
+    "Detail": "Может требоваться контроллерам и аксессуарам Xbox. Не отключайте, если пользуетесь ими. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "XboxGipSvc",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "xbox_auth",
+    "Title": "Xbox Live Auth Manager",
+    "Tab": "Службы",
+    "Group": "Xbox",
+    "Detail": "Отключение может нарушить вход Xbox Live и некоторые игры Microsoft Store. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "XblAuthManager",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "xbox_save",
+    "Title": "Xbox Live Game Save",
+    "Tab": "Службы",
+    "Group": "Xbox",
+    "Detail": "Отключение может нарушить облачные сохранения поддерживаемых игр. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "XblGameSave",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "xbox_net",
+    "Title": "Xbox Live Networking",
+    "Tab": "Службы",
+    "Group": "Xbox",
+    "Detail": "Отключение может нарушить сетевые функции игр Xbox Live. Режим «Отключена» также останавливает службу; если есть работающие зависимые службы, операция будет отклонена. «Вручную» и «Автоматически» меняют только будущий запуск. Исходный тип запуска, отложенный старт и рабочее состояние сохраняются.",
+    "Kind": "Service",
+    "Path": "XboxNetApiSvc",
+    "Name": "",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "4",
+        "Label": "Отключена и остановлена"
+      },
+      {
+        "Value": "3",
+        "Label": "Запуск вручную"
+      },
+      {
+        "Value": "2",
+        "Label": "Автоматически"
+      },
+      {
+        "Value": "2d",
+        "Label": "Автоматически с задержкой"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/win32/services/service-startup",
+    "Restart": "Повторный вход или перезапуск затронутой программы.",
+    "Min": 0,
+    "Max": 0
+  },
+  {
+    "Id": "cpu_min_dc",
+    "Title": "Минимальное состояние CPU от батареи",
+    "Tab": "Питание",
+    "Group": "От батареи",
+    "Detail": "100% может увеличить расход энергии и нагрев. Это не отключает все C-states и не гарантирует Turbo Boost. Меняет только питание от батареи в копии активной схемы. Значения от сети и исходная схема сохраняются. На настольном ПК запись DC может не влиять на работу.",
+    "Kind": "PowerDC",
+    "Path": "54533251-82be-4824-96c1-47b60b740d00",
+    "Name": "893dee8e-2bef-41e0-89c6-b55d0929964c",
+    "Default": "5",
+    "Choices": [
+      {
+        "Value": "5",
+        "Label": "5%"
+      },
+      {
+        "Value": "50",
+        "Label": "50%"
+      },
+      {
+        "Value": "100",
+        "Label": "100%"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 0,
+    "Max": 100,
+    "AppliesTo": "Параметр DC схемы питания. Фактическая работа зависит от оборудования и драйверов."
+  },
+  {
+    "Id": "cpu_max_dc",
+    "Title": "Максимальное состояние CPU от батареи",
+    "Tab": "Питание",
+    "Group": "От батареи",
+    "Detail": "99% на некоторых процессорах ограничивает турборежим; это может уменьшить нагрев ценой скорости. Для максимальной скорости обычно оставляют 100%. Меняет только питание от батареи в копии активной схемы. Значения от сети и исходная схема сохраняются. На настольном ПК запись DC может не влиять на работу.",
+    "Kind": "PowerDC",
+    "Path": "54533251-82be-4824-96c1-47b60b740d00",
+    "Name": "bc5038f7-23e0-4960-96da-33abaf5935ec",
+    "Default": "99",
+    "Choices": [
+      {
+        "Value": "100",
+        "Label": "100%"
+      },
+      {
+        "Value": "99",
+        "Label": "99%"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 1,
+    "Max": 100,
+    "AppliesTo": "Параметр DC схемы питания. Фактическая работа зависит от оборудования и драйверов."
+  },
+  {
+    "Id": "unpark_dc",
+    "Title": "Минимум неприпаркованных ядер от батареи",
+    "Tab": "Питание",
+    "Group": "От батареи",
+    "Detail": "100% отключает парковку ядер. Результат зависит от нагрузки и охлаждения; большой нагрев может ухудшить скорость. Не меняет NUMA или привязку процессов. Меняет только питание от батареи в копии активной схемы. Значения от сети и исходная схема сохраняются. На настольном ПК запись DC может не влиять на работу.",
+    "Kind": "PowerDC",
+    "Path": "54533251-82be-4824-96c1-47b60b740d00",
+    "Name": "0cc5b647-c1df-4637-891a-dec35c318583",
+    "Default": "10",
+    "Choices": [
+      {
+        "Value": "100",
+        "Label": "100% — без парковки"
+      },
+      {
+        "Value": "50",
+        "Label": "50%"
+      },
+      {
+        "Value": "10",
+        "Label": "10%"
+      }
+    ],
+    "Risk": "Экспериментальная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/options-for-core-parking-cpmincores",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 0,
+    "Max": 100,
+    "AppliesTo": "Параметр DC схемы питания. Фактическая работа зависит от оборудования и драйверов."
+  },
+  {
+    "Id": "pcie_dc",
+    "Title": "Энергосбережение PCI Express от батареи",
+    "Tab": "Питание",
+    "Group": "От батареи",
+    "Detail": "Выключение ASPM может снизить задержки переходов питания, но повышает энергопотребление. Меняет только питание от батареи в копии активной схемы. Значения от сети и исходная схема сохраняются. На настольном ПК запись DC может не влиять на работу.",
+    "Kind": "PowerDC",
+    "Path": "501a4d13-42af-4429-9fd1-a8218c268e20",
+    "Name": "ee12f906-d277-404b-b6da-e5fa1a576df5",
+    "Default": "2",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Выключить ASPM"
+      },
+      {
+        "Value": "1",
+        "Label": "Умеренное"
+      },
+      {
+        "Value": "2",
+        "Label": "Максимальное"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 0,
+    "Max": 2,
+    "AppliesTo": "Параметр DC схемы питания. Фактическая работа зависит от оборудования и драйверов."
+  },
+  {
+    "Id": "disk_idle_dc",
+    "Title": "Отключение диска от батареи",
+    "Tab": "Питание",
+    "Group": "От батареи",
+    "Detail": "Таймер в секундах. Для HDD режим «никогда» устраняет ожидание раскрутки, но повышает расход энергии и время вращения. Эффект для SSD зависит от драйвера. Меняет только питание от батареи в копии активной схемы. Значения от сети и исходная схема сохраняются. На настольном ПК запись DC может не влиять на работу.",
+    "Kind": "PowerDC",
+    "Path": "0012ee47-9041-4b5d-9b77-535fba8b1442",
+    "Name": "6738e2c4-e8a5-4a42-b16a-e040e769756e",
+    "Default": "300",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Никогда"
+      },
+      {
+        "Value": "300",
+        "Label": "5 минут"
+      },
+      {
+        "Value": "1200",
+        "Label": "20 минут"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 0,
+    "Max": 86400,
+    "AppliesTo": "Параметр DC схемы питания. Фактическая работа зависит от оборудования и драйверов."
+  },
+  {
+    "Id": "sleep_dc",
+    "Title": "Автоматический сон от батареи",
+    "Tab": "Питание",
+    "Group": "От батареи",
+    "Detail": "Сон во время длительного рендера может мешать работе. Установка «никогда» не ускоряет расчёты и увеличивает расход энергии при простое. Меняет только питание от батареи в копии активной схемы. Значения от сети и исходная схема сохраняются. На настольном ПК запись DC может не влиять на работу.",
+    "Kind": "PowerDC",
+    "Path": "238c9fa8-0aad-41ed-83f4-97be242c8f20",
+    "Name": "29f6c1db-86da-48c5-9fdb-f2b67b1f44da",
+    "Default": "900",
+    "Choices": [
+      {
+        "Value": "900",
+        "Label": "15 минут"
+      },
+      {
+        "Value": "0",
+        "Label": "Никогда"
+      },
+      {
+        "Value": "1800",
+        "Label": "30 минут"
+      },
+      {
+        "Value": "3600",
+        "Label": "1 час"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 0,
+    "Max": 86400,
+    "AppliesTo": "Параметр DC схемы питания. Фактическая работа зависит от оборудования и драйверов."
+  },
+  {
+    "Id": "display_dc",
+    "Title": "Отключение экрана от батареи",
+    "Tab": "Питание",
+    "Group": "От батареи",
+    "Detail": "Меняет только таймер экрана; компьютер продолжает работать. Не влияет на FPS и не меняет частоту монитора. Меняет только питание от батареи в копии активной схемы. Значения от сети и исходная схема сохраняются. На настольном ПК запись DC может не влиять на работу.",
+    "Kind": "PowerDC",
+    "Path": "7516b95f-f776-4464-8c53-06167f40cc99",
+    "Name": "3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e",
+    "Default": "300",
+    "Choices": [
+      {
+        "Value": "300",
+        "Label": "5 минут"
+      },
+      {
+        "Value": "0",
+        "Label": "Никогда"
+      },
+      {
+        "Value": "600",
+        "Label": "10 минут"
+      },
+      {
+        "Value": "1800",
+        "Label": "30 минут"
+      }
+    ],
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options",
+    "Restart": "Применяется при активации новой схемы; иногда нужен перезапуск нагрузки.",
+    "Min": 0,
+    "Max": 86400,
+    "AppliesTo": "Параметр DC схемы питания. Фактическая работа зависит от оборудования и драйверов."
+  },
+  {
+    "Id": "privacy_camera",
+    "Title": "Доступ приложений к камере",
+    "Tab": "Телеметрия",
+    "Group": "Разрешения приложений",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+    "Name": "LetAppsAccessCamera",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Пользователь управляет доступом"
+      },
+      {
+        "Value": "2",
+        "Label": "Запретить доступ политикой"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Запрет может нарушить видеосвязь. Политика разрешений Windows-приложений; отдельные исключения организации могут иметь приоритет. Не обеспечивает блокировку всех классических программ и не ускоряет вычисления.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccesscamera",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Pro / Enterprise / Education. На Home поддержка политики не подтверждается."
+  },
+  {
+    "Id": "privacy_microphone",
+    "Title": "Доступ приложений к микрофону",
+    "Tab": "Телеметрия",
+    "Group": "Разрешения приложений",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+    "Name": "LetAppsAccessMicrophone",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Пользователь управляет доступом"
+      },
+      {
+        "Value": "2",
+        "Label": "Запретить доступ политикой"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Запрет может нарушить голосовую связь и запись звука. Политика разрешений Windows-приложений; отдельные исключения организации могут иметь приоритет. Не обеспечивает блокировку всех классических программ и не ускоряет вычисления.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccessmicrophone",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Pro / Enterprise / Education. На Home поддержка политики не подтверждается."
+  },
+  {
+    "Id": "privacy_location",
+    "Title": "Доступ приложений к геопозиции",
+    "Tab": "Телеметрия",
+    "Group": "Разрешения приложений",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+    "Name": "LetAppsAccessLocation",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Пользователь управляет доступом"
+      },
+      {
+        "Value": "2",
+        "Label": "Запретить доступ политикой"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Запрет может мешать картам и определению местоположения. Политика разрешений Windows-приложений; отдельные исключения организации могут иметь приоритет. Не обеспечивает блокировку всех классических программ и не ускоряет вычисления.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccesslocation",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Pro / Enterprise / Education. На Home поддержка политики не подтверждается."
+  },
+  {
+    "Id": "privacy_contacts",
+    "Title": "Доступ приложений к контактам",
+    "Tab": "Телеметрия",
+    "Group": "Разрешения приложений",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+    "Name": "LetAppsAccessContacts",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Пользователь управляет доступом"
+      },
+      {
+        "Value": "2",
+        "Label": "Запретить доступ политикой"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Запрет может мешать адресным книгам. Политика разрешений Windows-приложений; отдельные исключения организации могут иметь приоритет. Не обеспечивает блокировку всех классических программ и не ускоряет вычисления.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccesscontacts",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Pro / Enterprise / Education. На Home поддержка политики не подтверждается."
+  },
+  {
+    "Id": "privacy_calendar",
+    "Title": "Доступ приложений к календарю",
+    "Tab": "Телеметрия",
+    "Group": "Разрешения приложений",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+    "Name": "LetAppsAccessCalendar",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Пользователь управляет доступом"
+      },
+      {
+        "Value": "2",
+        "Label": "Запретить доступ политикой"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Запрет может мешать календарным приложениям. Политика разрешений Windows-приложений; отдельные исключения организации могут иметь приоритет. Не обеспечивает блокировку всех классических программ и не ускоряет вычисления.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccesscalendar",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Pro / Enterprise / Education. На Home поддержка политики не подтверждается."
+  },
+  {
+    "Id": "privacy_notifications",
+    "Title": "Чтение уведомлений приложениями",
+    "Tab": "Телеметрия",
+    "Group": "Разрешения приложений",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+    "Name": "LetAppsAccessNotifications",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Пользователь управляет доступом"
+      },
+      {
+        "Value": "2",
+        "Label": "Запретить доступ политикой"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Регулирует чтение уведомлений другими приложениями, а не показ всплывающих уведомлений. Политика разрешений Windows-приложений; отдельные исключения организации могут иметь приоритет. Не обеспечивает блокировку всех классических программ и не ускоряет вычисления.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy#letappsaccessnotifications",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Pro / Enterprise / Education. На Home поддержка политики не подтверждается."
+  },
+  {
+    "Id": "consumer",
+    "Title": "Предложения потребительских приложений",
+    "Tab": "Интерфейс",
+    "Group": "Советы Windows",
+    "Kind": "DWord",
+    "Path": "HKLM:\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+    "Name": "DisableWindowsConsumerFeatures",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Отключить"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Убирает потребительские предложения и связанные элементы Windows. Эта настройка удобства не является ускорением игр. Общая политика Spotlight и правила организации могут влиять на результат.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience#allowwindowsconsumerfeatures",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Enterprise / Education; поддержка на других редакциях и отдельных сборках не гарантируется."
+  },
+  {
+    "Id": "spotlight",
+    "Title": "Все функции Windows Spotlight",
+    "Tab": "Интерфейс",
+    "Group": "Советы Windows",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+    "Name": "DisableWindowsSpotlightFeatures",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Отключить"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Ограничивает набор функций Spotlight, включая предложения и оформление экрана блокировки. Эта настройка удобства не является ускорением игр. Общая политика Spotlight и правила организации могут влиять на результат.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience#allowwindowsspotlight",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Enterprise / Education; поддержка на других редакциях и отдельных сборках не гарантируется."
+  },
+  {
+    "Id": "spotlight_notifications",
+    "Title": "Советы Spotlight в уведомлениях",
+    "Tab": "Интерфейс",
+    "Group": "Советы Windows",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+    "Name": "DisableWindowsSpotlightOnActionCenter",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Отключить"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Ограничивает предложения Spotlight в центре уведомлений. Эта настройка удобства не является ускорением игр. Общая политика Spotlight и правила организации могут влиять на результат.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience#allowwindowsspotlightonactioncenter",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Enterprise / Education; поддержка на других редакциях и отдельных сборках не гарантируется."
+  },
+  {
+    "Id": "spotlight_settings",
+    "Title": "Советы Spotlight в Параметрах",
+    "Tab": "Интерфейс",
+    "Group": "Советы Windows",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+    "Name": "DisableWindowsSpotlightOnSettings",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Отключить"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Ограничивает предложения Spotlight в приложении Параметры. Эта настройка удобства не является ускорением игр. Общая политика Spotlight и правила организации могут влиять на результат.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience#allowwindowsspotlightonsettings",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Enterprise / Education; поддержка на других редакциях и отдельных сборках не гарантируется."
+  },
+  {
+    "Id": "welcome",
+    "Title": "Экран приветствия после обновлений",
+    "Tab": "Интерфейс",
+    "Group": "Советы Windows",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+    "Name": "DisableWindowsSpotlightWindowsWelcomeExperience",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Отключить"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Ограничивает приветственные предложения Windows после обновлений. Эта настройка удобства не является ускорением игр. Общая политика Spotlight и правила организации могут влиять на результат.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience#allowwindowsspotlightwindowswelcomeexperience",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Enterprise / Education; поддержка на других редакциях и отдельных сборках не гарантируется."
+  },
+  {
+    "Id": "tips",
+    "Title": "Обучающие советы Windows",
+    "Tab": "Интерфейс",
+    "Group": "Советы Windows",
+    "Kind": "DWord",
+    "Path": "HKLM:\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+    "Name": "DisableSoftLanding",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Отключить"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Ограничивает обучающие подсказки Windows. Эта настройка удобства не является ускорением игр. Общая политика Spotlight и правила организации могут влиять на результат.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience#allowwindowstips",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Enterprise / Education; поддержка на других редакциях и отдельных сборках не гарантируется."
+  },
+  {
+    "Id": "edge_sleep",
+    "Title": "Спящие вкладки Edge",
+    "Tab": "Приложения",
+    "Group": "Microsoft Edge",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "SleepingTabsEnabled",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Включить"
+      },
+      {
+        "Value": "0",
+        "Label": "Выключить"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Усыпляет неактивные вкладки для уменьшения использования памяти и CPU. Некоторые страницы исключаются браузером из сна. Переключение вкладки возобновляет её работу.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/SleepingTabsEnabled",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Microsoft Edge для Windows. Политики SleepingTabs и NetworkPrediction не применяются к профилю, вошедшему в личную учётную запись Microsoft; статус реестра не подтверждает применение браузером. Проверка: edge://policy."
+  },
+  {
+    "Id": "edge_sleep_timeout",
+    "Title": "Время до сна вкладок Edge",
+    "Tab": "Приложения",
+    "Group": "Microsoft Edge",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "SleepingTabsTimeout",
+    "Default": "900",
+    "Choices": [
+      {
+        "Value": "30",
+        "Label": "30 секунд"
+      },
+      {
+        "Value": "300",
+        "Label": "5 минут"
+      },
+      {
+        "Value": "900",
+        "Label": "15 минут"
+      },
+      {
+        "Value": "1800",
+        "Label": "30 минут"
+      },
+      {
+        "Value": "3600",
+        "Label": "1 час"
+      },
+      {
+        "Value": "7200",
+        "Label": "2 часа"
+      },
+      {
+        "Value": "10800",
+        "Label": "3 часа"
+      },
+      {
+        "Value": "21600",
+        "Label": "6 часов"
+      },
+      {
+        "Value": "43200",
+        "Label": "12 часов"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Задаёт время бездействия вкладки до сна. Работает при включённых спящих вкладках; энергосбережение браузера может сократить интервал. Предлагаются только допустимые значения политики.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/SleepingTabsTimeout",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Microsoft Edge для Windows. Политики SleepingTabs и NetworkPrediction не применяются к профилю, вошедшему в личную учётную запись Microsoft; статус реестра не подтверждает применение браузером. Проверка: edge://policy."
+  },
+  {
+    "Id": "edge_gpu",
+    "Title": "Графическое ускорение Edge",
+    "Tab": "Приложения",
+    "Group": "Microsoft Edge",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "HardwareAccelerationModeEnabled",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Использовать GPU при доступности"
+      },
+      {
+        "Value": "0",
+        "Label": "Отключить ускорение"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Разрешает браузеру использовать графическое ускорение. Выключение полезно для диагностики проблем драйвера, но может увеличить нагрузку CPU. Требуется полный перезапуск Edge.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/HardwareAccelerationModeEnabled",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Microsoft Edge 77+ для Windows; требуется перезапуск браузера."
+  },
+  {
+    "Id": "edge_prediction",
+    "Title": "Предварительные сетевые подключения Edge",
+    "Tab": "Приложения",
+    "Group": "Microsoft Edge",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "NetworkPredictionOptions",
+    "Default": "2",
+    "Choices": [
+      {
+        "Value": "2",
+        "Label": "Не выполнять предсказание"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить предсказание"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Управляет предварительными подключениями и предзагрузкой страниц. Отключение может сократить лишние обращения к сети, но замедлить открытие страниц. Не блокирует весь фоновый трафик браузера.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/NetworkPredictionOptions",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Microsoft Edge для Windows. Политики SleepingTabs и NetworkPrediction не применяются к профилю, вошедшему в личную учётную запись Microsoft; статус реестра не подтверждает применение браузером. Проверка: edge://policy."
+  },
+  {
+    "Id": "edge_first_run",
+    "Title": "Приветственный мастер Edge",
+    "Tab": "Приложения",
+    "Group": "Microsoft Edge",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "HideFirstRunExperience",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Скрыть мастер"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить мастер"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Скрывает мастер первого запуска браузера. Не удаляет профиль и не запрещает автоматический вход через учётную запись Windows. На существующие профили эффект может быть незаметен.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/HideFirstRunExperience",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Microsoft Edge 80+ для Windows; требуется перезапуск браузера."
+  },
+  {
+    "Id": "hidden_files",
+    "Title": "Скрытые файлы в Проводнике",
+    "Tab": "Интерфейс",
+    "Group": "Проводник",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "Name": "Hidden",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Показывать скрытые"
+      },
+      {
+        "Value": "2",
+        "Label": "Скрывать скрытые"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Показывает файлы с атрибутом «скрытый». Защищённые системные файлы этим пунктом не открываются. Прямая запись внутреннего параметра оболочки зависит от сборки Windows. Это настройка удобства, не ускорение диска. Проверяйте результат после повторного входа.",
+    "Risk": "Недокументированная",
+    "Source": "https://support.microsoft.com/en-us/windows/experience/fileexplorer/file-explorer-in-windows",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Проводник Windows 11. Источник описывает интерфейс; стабильность прямого пути реестра не гарантируется."
+  },
+  {
+    "Id": "file_checkboxes",
+    "Title": "Флажки выбора в Проводнике",
+    "Tab": "Интерфейс",
+    "Group": "Проводник",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "Name": "AutoCheckSelect",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Показывать флажки"
+      },
+      {
+        "Value": "0",
+        "Label": "Без флажков"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Добавляет флажки для выделения файлов и папок мышью. Прямая запись внутреннего параметра оболочки зависит от сборки Windows. Это настройка удобства, не ускорение диска. Проверяйте результат после повторного входа.",
+    "Risk": "Недокументированная",
+    "Source": "https://support.microsoft.com/en-us/windows/experience/fileexplorer/file-explorer-in-windows",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Проводник Windows 11. Источник описывает интерфейс; стабильность прямого пути реестра не гарантируется."
+  },
+  {
+    "Id": "explorer_status",
+    "Title": "Строка состояния Проводника",
+    "Tab": "Интерфейс",
+    "Group": "Проводник",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "Name": "ShowStatusBar",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Показывать"
+      },
+      {
+        "Value": "0",
+        "Label": "Скрывать"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Показывает строку состояния с информацией о выбранных объектах. Прямая запись внутреннего параметра оболочки зависит от сборки Windows. Это настройка удобства, не ускорение диска. Проверяйте результат после повторного входа.",
+    "Risk": "Недокументированная",
+    "Source": "https://support.microsoft.com/en-us/windows/experience/fileexplorer/file-explorer-in-windows",
+    "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Проводник Windows 11. Источник описывает интерфейс; стабильность прямого пути реестра не гарантируется."
+  },
+  {
+    "Id": "clipboard_history",
+    "Title": "История буфера обмена",
+    "Tab": "Интерфейс",
+    "Group": "Буфер обмена",
+    "Kind": "DWord",
+    "Path": "HKLM:\\Software\\Policies\\Microsoft\\Windows\\System",
+    "Name": "AllowClipboardHistory",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить историю"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить историю"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явное значение"
+      }
+    ],
+    "Detail": "Управляет разрешением сохранять историю буфера обмена. Запрет делает историю недоступной, но обычное копирование и вставка остаются. Разрешение политики не включает автоматически пользовательский переключатель истории.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience#allowclipboardhistory",
+    "Restart": "Политика действует без перезагрузки. Проверьте историю сочетанием Win+V.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Pro / Enterprise / Education. Политика управляет разрешением функции; это не гарантия её включения."
+  },
+  {
+    "Id": "edge_efficiency",
+    "Title": "Edge · Режим эффективности",
+    "Tab": "Приложения",
+    "Group": "Edge · Производительность",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "EfficiencyModeEnabled",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Разрешить режим эффективности"
+      },
+      {
+        "Value": "0",
+        "Label": "Запретить режим эффективности"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явную политику"
+      }
+    ],
+    "Detail": "Позволяет Edge экономить ресурсы по правилам режима эффективности. Момент активации зависит от выбранного режима и питания.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/EfficiencyModeEnabled",
+    "Restart": "Перезагрузите политики на странице edge://policy и проверьте результат.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Microsoft Edge 106+ для Windows. Применимость к профилям и управляемым ПК описана в первоисточнике."
+  },
+  {
+    "Id": "edge_efficiency_ac",
+    "Title": "Edge · Эффективность от сети",
+    "Tab": "Приложения",
+    "Group": "Edge · Производительность",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "EfficiencyModeOnPowerEnabled",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Включать от сети"
+      },
+      {
+        "Value": "0",
+        "Label": "Не включать от сети"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явную политику"
+      }
+    ],
+    "Detail": "Задаёт, включается ли режим эффективности при подключении к сети питания. Настройка действует, если политика режима эффективности разрешает его работу.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/EfficiencyModeOnPowerEnabled",
+    "Restart": "Перезагрузите политики на странице edge://policy и проверьте результат.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Microsoft Edge 106+ для Windows. Применимость к профилям и управляемым ПК описана в первоисточнике."
+  },
+  {
+    "Id": "edge_dnt",
+    "Title": "Edge · Запрос Do Not Track",
+    "Tab": "Приложения",
+    "Group": "Edge · Конфиденциальность",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "ConfigureDoNotTrack",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Отправлять запрос"
+      },
+      {
+        "Value": "0",
+        "Label": "Не отправлять запрос"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явную политику"
+      }
+    ],
+    "Detail": "Отправляет сайтам сигнал о предпочтении пользователя. Сайт сам решает, учитывать ли запрос Do Not Track.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/ConfigureDoNotTrack",
+    "Restart": "Перезагрузите политики на странице edge://policy и проверьте результат.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Microsoft Edge 77+ для Windows. Применимость к профилям и управляемым ПК описана в первоисточнике."
+  },
+  {
+    "Id": "edge_search_suggestions",
+    "Title": "Edge · Подсказки в адресной строке",
+    "Tab": "Приложения",
+    "Group": "Edge · Конфиденциальность",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "SearchSuggestEnabled",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить подсказки поисковика"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить подсказки поисковика"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явную политику"
+      }
+    ],
+    "Detail": "Управляет отправкой введённого текста поисковой системе по умолчанию для подсказок. Локальные подсказки истории могут остаться.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/SearchSuggestEnabled",
+    "Restart": "Перезагрузите политики на странице edge://policy и проверьте результат.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Microsoft Edge 77+ для Windows. Применимость к профилям и управляемым ПК описана в первоисточнике."
+  },
+  {
+    "Id": "edge_third_party_cookies",
+    "Title": "Edge · Сторонние cookie",
+    "Tab": "Приложения",
+    "Group": "Edge · Конфиденциальность",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "BlockThirdPartyCookies",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Блокировать"
+      },
+      {
+        "Value": "0",
+        "Label": "Разрешить"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явную политику"
+      }
+    ],
+    "Detail": "Управляет блокировкой сторонних cookie. Встроенные виджеты и вход через сторонний сайт могут потребовать исключений.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/BlockThirdPartyCookies",
+    "Restart": "Перезагрузите политики на странице edge://policy и проверьте результат.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Microsoft Edge 77+ для Windows. Применимость к профилям и управляемым ПК описана в первоисточнике."
+  },
+  {
+    "Id": "edge_tracking",
+    "Title": "Edge · Защита от отслеживания",
+    "Tab": "Приложения",
+    "Group": "Edge · Конфиденциальность",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Edge",
+    "Name": "TrackingPrevention",
+    "Default": "2",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Выключена"
+      },
+      {
+        "Value": "1",
+        "Label": "Базовая"
+      },
+      {
+        "Value": "2",
+        "Label": "Сбалансированная"
+      },
+      {
+        "Value": "3",
+        "Label": "Строгая"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явную политику"
+      }
+    ],
+    "Detail": "Задаёт уровень защиты от трекеров. Строгий режим блокирует больше трекеров и может нарушить работу частей сайтов.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/TrackingPrevention",
+    "Restart": "Перезагрузите политики на странице edge://policy и проверьте результат.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Microsoft Edge 78+ для Windows. Применимость к профилям и управляемым ПК описана в первоисточнике."
+  },
+  {
+    "Id": "cloud_search",
+    "Title": "Облачное содержимое в поиске",
+    "Tab": "Интерфейс",
+    "Group": "Поиск Windows",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+    "Name": "AllowCloudSearch",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Запретить"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить"
+      },
+      {
+        "Value": "2",
+        "Label": "Оставить выбор пользователю"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явную политику"
+      }
+    ],
+    "Detail": "Управляет участием облачных источников в поиске Windows. Запрет может скрыть результаты из Microsoft 365 или других подключённых сервисов.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search#allowcloudsearch",
+    "Restart": "Проверьте после обновления политики или повторного входа.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Pro, Enterprise и Education. На управляемом ПК применяются политики организации."
+  },
+  {
+    "Id": "search_highlights",
+    "Title": "Подборки в поиске Windows",
+    "Tab": "Интерфейс",
+    "Group": "Поиск Windows",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+    "Name": "EnableDynamicContentInWSB",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Выключить подборки"
+      },
+      {
+        "Value": "1",
+        "Label": "Включить подборки"
+      },
+      {
+        "Value": "@default",
+        "Label": "Удалить явную политику"
+      }
+    ],
+    "Detail": "Управляет подборками и рекомендациями на главном экране поиска Windows и в поле поиска меню «Пуск».",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search#allowsearchhighlights",
+    "Restart": "Проверьте после обновления политики или повторного входа.",
+    "Min": 0,
+    "Max": 0,
+    "AppliesTo": "Windows 11 Pro, Enterprise и Education. На управляемом ПК применяются политики организации."
+  },
+  {
+    "Id": "epp_ac",
+    "Title": "Предпочтение CPU от сети",
+    "Tab": "Питание",
+    "Group": "Процессор · от сети",
+    "Kind": "Power",
+    "Path": "54533251-82be-4824-96c1-47b60b740d00",
+    "Name": "36687f9e-e3a5-4dbf-b1dc-15eb381c6863",
+    "Default": "40",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "0% · производительность"
+      },
+      {
+        "Value": "40",
+        "Label": "40%"
+      },
+      {
+        "Value": "70",
+        "Label": "70%"
+      },
+      {
+        "Value": "100",
+        "Label": "100% · экономия"
+      }
+    ],
+    "Detail": "Регулирует баланс производительности и энергопотребления CPU. Более высокий процент смещает баланс к экономии на поддерживаемых процессорах.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/options-for-perf-state-engine-perfenergypreference",
+    "Restart": "После активации копии схемы питания.",
+    "Min": 0,
+    "Max": 100,
+    "AppliesTo": "Поддерживаемые процессоры и драйверы управления питанием."
+  },
+  {
+    "Id": "hibernate_ac",
+    "Title": "Таймер гибернации от сети",
+    "Tab": "Питание",
+    "Group": "Сон · от сети",
+    "Kind": "Power",
+    "Path": "238c9fa8-0aad-41ed-83f4-97be242c8f20",
+    "Name": "9d7815a6-7ee4-497e-8888-515a05f02364",
+    "Default": "3600",
+    "Choices": [
+      {
+        "Value": "900",
+        "Label": "15 минут"
+      },
+      {
+        "Value": "1800",
+        "Label": "30 минут"
+      },
+      {
+        "Value": "3600",
+        "Label": "1 час"
+      },
+      {
+        "Value": "7200",
+        "Label": "2 часа"
+      }
+    ],
+    "Detail": "Задаёт время до перехода из сна в гибернацию в секундах. Требует поддержки и включённой гибернации в Windows.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/sleep-settings-hibernate-idle-timeout",
+    "Restart": "После активации копии схемы питания.",
+    "Min": 60,
+    "Max": 86400,
+    "AppliesTo": "Поведение зависит от доступных режимов сна и параметров устройства."
+  },
+  {
+    "Id": "epp_dc",
+    "Title": "Предпочтение CPU от батареи",
+    "Tab": "Питание",
+    "Group": "Процессор · от батареи",
+    "Kind": "PowerDC",
+    "Path": "54533251-82be-4824-96c1-47b60b740d00",
+    "Name": "36687f9e-e3a5-4dbf-b1dc-15eb381c6863",
+    "Default": "70",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "0% · производительность"
+      },
+      {
+        "Value": "40",
+        "Label": "40%"
+      },
+      {
+        "Value": "70",
+        "Label": "70%"
+      },
+      {
+        "Value": "100",
+        "Label": "100% · экономия"
+      }
+    ],
+    "Detail": "Регулирует баланс производительности и энергопотребления CPU. Более высокий процент смещает баланс к экономии на поддерживаемых процессорах.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/options-for-perf-state-engine-perfenergypreference",
+    "Restart": "После активации копии схемы питания.",
+    "Min": 0,
+    "Max": 100,
+    "AppliesTo": "Поддерживаемые процессоры и драйверы управления питанием."
+  },
+  {
+    "Id": "hibernate_dc",
+    "Title": "Таймер гибернации от батареи",
+    "Tab": "Питание",
+    "Group": "Сон · от батареи",
+    "Kind": "PowerDC",
+    "Path": "238c9fa8-0aad-41ed-83f4-97be242c8f20",
+    "Name": "9d7815a6-7ee4-497e-8888-515a05f02364",
+    "Default": "1800",
+    "Choices": [
+      {
+        "Value": "900",
+        "Label": "15 минут"
+      },
+      {
+        "Value": "1800",
+        "Label": "30 минут"
+      },
+      {
+        "Value": "3600",
+        "Label": "1 час"
+      },
+      {
+        "Value": "7200",
+        "Label": "2 часа"
+      }
+    ],
+    "Detail": "Задаёт время до перехода из сна в гибернацию в секундах. Требует поддержки и включённой гибернации в Windows.",
+    "Risk": "Расширенная",
+    "Source": "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/sleep-settings-hibernate-idle-timeout",
+    "Restart": "После активации копии схемы питания.",
+    "Min": 60,
+    "Max": 86400,
+    "AppliesTo": "Поведение зависит от доступных режимов сна и параметров устройства."
+  }
+]
