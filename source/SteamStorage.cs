@@ -78,7 +78,7 @@ static class SteamStorage {
 
     public static SteamGame ReadGame(string manifest) {
         var game = Parse(manifest, CleanupFiles.ReadMetadata(manifest), DateTime.UtcNow);
-        if (game != null) CleanupFiles.WithDirectories(game.Path, delegate { });
+        if (game != null) CleanupFiles.WithDirectories(game.Path, delegate { },verifyLeaf:true,allowWrites:true);
         return game;
     }
 }

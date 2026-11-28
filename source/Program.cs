@@ -9,7 +9,7 @@ using System.Windows.Forms;
 
 namespace WindowsPerformance {
 public static class Program {
-    internal const string ProductVersion="2.6.4";
+    internal const string ProductVersion="2.7.1";
     public static Option[] Catalog() {
         using(Stream s=Assembly.GetExecutingAssembly().GetManifestResourceStream("catalog.json"))
         using(var r=new StreamReader(s,Encoding.UTF8))return Util.Json().Deserialize<Option[]>(r.ReadToEnd());
@@ -89,7 +89,7 @@ public static class Program {
                 case "--worker": return WorkerChannel.ExecuteWorker(engine,args);
                 case "--inventory":
                     var states=engine.ProbeAll(options.ToDictionary(o=>o.Id,o=>o.Default));
-                    Util.Save(output,options.Select(o=>new{Id=o.Id,Title=o.Title,Target=o.Default,State=states[o.Id]}).ToArray());return 0;
+                    Util.Save(output,options.Where(o=>states[o.Id].Available).Select(o=>new{Id=o.Id,Title=o.Title,Target=o.Default,State=states[o.Id]}).ToArray());return 0;
                 case "--report":
                     var report=engine.Inventory(options.ToDictionary(o=>o.Id,o=>o.Default),new HashSet<string>());
                     if(String.Equals(Path.GetExtension(output),".txt",StringComparison.OrdinalIgnoreCase)) Util.SaveText(output,Engine.InventoryText(report));

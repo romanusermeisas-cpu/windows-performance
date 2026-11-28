@@ -200,7 +200,7 @@ static class DiskReview {
                             Game=game, Note=last + ". Удаление через Steam." });
                     });
                 }
-            }));
+            },verifyLeaf:true,allowWrites:true));
         }
     }
 

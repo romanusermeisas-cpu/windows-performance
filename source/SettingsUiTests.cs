@@ -46,6 +46,16 @@ public partial class MainWindow {
         var checks=new List<string>();
         Action<bool,string> verify=(ok,name)=>{if(!ok)throw new InvalidOperationException("UI test failed: "+name);checks.Add("PASS: "+name);};
         verify(tabs.TabPages.Count==7,"Seven tabs rendered");
+        verify(maintenance==null && startup==null,"Unopened cleanup and startup tabs do not construct their panels during startup");
+        var readGate=new TaskCompletionSource<Dictionary<string,Status>>();
+        var stateRefresh=RefreshStates(true,targets=>readGate.Task);
+        try {
+            verify(!stateRefresh.IsCompleted && readingSettings && CanCloseWindow(()=>false),
+                "Closing during read-only startup checks does not require a worker decision");
+        } finally { readGate.SetResult(new Dictionary<string,Status>(states)); }
+        await stateRefresh;
+        verify(new HashSet<string>(tables.Values.SelectMany(table=>table.Items.Cast<ListViewItem>().Select(row=>(string)row.Tag)))
+            .SetEquals(states.Where(pair=>pair.Value.Available).Select(pair=>pair.Key)),"Startup lists exactly the settings supported on this machine");
         if(!Util.Admin) {
             var invalidPreferences=new ReminderOptions {LoadWarning="Не удалось прочитать настройки напоминаний."};
             using(var recoveryWindow=new MainWindow(engine,null,true,invalidPreferences))
@@ -148,16 +158,16 @@ public partial class MainWindow {
                 .OrderByDescending(t=>t,StringComparer.CurrentCultureIgnoreCase)),"Refreshing a sorted settings table preserves order, selected ID and detail");
         search.Text="nonexistent-windowsperformance-test-option";
         verify(currentId==null && !editor.Enabled && detailTitle.Text=="Подходящих настроек нет","Empty search clears stale details and disables the target editor");
-        search.Text=engine.Get("telemetry").Title;
-        verify(tabs.SelectedTab.Text==engine.Get("telemetry").Tab && currentId=="telemetry","Global search opens the tab and details containing the result");
+        search.Text=engine.Get("priority").Title;
+        verify(tabs.SelectedTab.Text==engine.Get("priority").Tab && currentId=="priority","Global search opens the tab and details containing the result");
         search.Clear();
         verify(profile.SelectedIndex==0&&!String.IsNullOrWhiteSpace(profile.Text),"Initial profile text available");
         SelectTestOption("transparency");verify(editor.SelectedIndex==0&&!String.IsNullOrWhiteSpace(editor.Text),"Value editor displays target");
         verify(detail.Text.Contains(engine.Get("transparency").Detail),"Full human-readable description displayed");
-        SelectTestOption("hags");verify(!editor.Enabled&&!experiments.Checked,"Experimental editor initially locked");
-        var hags=tables["Эксперименты"].Items["hags"];
-        bool was=hags.Checked;
-        if(!states["hags"].Done){hags.Checked=true;verify(hags.Checked==was,"Experimental checkbox cannot queue change while locked");}
+        SelectTestOption("priority");verify(!editor.Enabled&&!experiments.Checked,"Experimental editor initially locked");
+        var locked=tables["Эксперименты"].Items["priority"];
+        bool was=locked.Checked;
+        if(!states["priority"].Done){locked.Checked=true;verify(locked.Checked==was,"Experimental checkbox cannot queue change while locked");}
         SelectTestOption("menus");
         editor.SelectedItem=editor.Items.Cast<Choice>().First(c=>c.Value=="@custom");
         custom.Value=1000;
@@ -168,9 +178,9 @@ public partial class MainWindow {
         search.Text="";
         filter.SelectedIndex=3;
         verify(tables.Values.SelectMany(t=>t.Items.Cast<ListViewItem>()).All(n=>states[(string)n.Tag].Done),"Matching filter hides other statuses");
+        filter.SelectedIndex=0;
+        verify(tables.Values.SelectMany(t=>t.Items.Cast<ListViewItem>()).Count()==states.Count(x=>x.Value.Available),"The catalog shows only settings available on this PC");
         filter.SelectedIndex=4;
-        verify(tables.Values.SelectMany(t=>t.Items.Cast<ListViewItem>()).Count()==states.Count(x=>!x.Value.Available),"Unavailable filter count matches probe results");
-        filter.SelectedIndex=5;
         verify(tables.Values.SelectMany(t=>t.Items.Cast<ListViewItem>()).All(n=>!engine.Get((string)n.Tag).Experimental),"Non-experimental filter excludes locked tweaks");
         filter.SelectedIndex=0;tabs.SelectedTab=tabs.TabPages.Cast<TabPage>().First(x=>x.Text=="Интерфейс");
         search.Text="Прозрачность окон";
@@ -220,6 +230,9 @@ public partial class MainWindow {
         sections.SelectedIndex=2;
         while(startup.Busy) await Task.Delay(20);
         verify(startup.Loaded && startup.Visible,"Startup inventory opens as a main tab without applying actions");
+        var originalMaintenance=maintenance;
+        sections.SelectedIndex=1;
+        verify(maintenance==originalMaintenance,"Reopening the cleanup tab retains its existing panel and results");
         await ExerciseStartupUi(verify);
         sections.SelectedIndex=0;
         checks.Add("COMPLETE: "+checks.Count+" UI checks passed; no settings applied.");

@@ -187,6 +187,7 @@
   },
   {
     "Id": "compact",
+    "MinBuild": 22000,
     "Title": "Компактные отступы Проводника",
     "Tab": "Интерфейс",
     "Group": "Проводник",
@@ -213,13 +214,15 @@
   },
   {
     "Id": "sw2020",
+    "Feature": "SW2020",
     "Title": "Быстрый запуск SOLIDWORKS 2020",
     "Tab": "Приложения",
     "Group": "Автозагрузка",
-    "Detail": "Переносит только ярлык быстрого запуска из общей папки автозагрузки в резервную копию. Действует на всех пользователей. SOLIDWORKS не удаляется и не закрывается; первый запуск может стать медленнее. Отсутствие ярлыка подтверждает отсутствие именно этого способа автозапуска.",
+    "Detail": "Переносит только ярлык быстрого запуска из общей папки автозагрузки в резервную копию. Действует на всех пользователей. SOLIDWORKS не удаляется и не закрывается; первый запуск может стать медленнее. Ярлык можно вернуть через историю отката.",
     "Kind": "Shortcut",
     "Path": "",
     "Name": "SOLIDWORKS 2020 Быстрый запуск.lnk",
+    "AlternateName": "SOLIDWORKS 2020 Fast Start.lnk",
     "Default": "0",
     "Choices": [
       {
@@ -235,6 +238,7 @@
   },
   {
     "Id": "sw2025",
+    "Feature": "SW2025",
     "Title": "Быстрый запуск SOLIDWORKS 2025",
     "Tab": "Приложения",
     "Group": "Автозагрузка",
@@ -242,6 +246,7 @@
     "Kind": "Shortcut",
     "Path": "",
     "Name": "SOLIDWORKS 2025 Быстрый запуск.lnk",
+    "AlternateName": "SOLIDWORKS 2025 Fast Start.lnk",
     "Default": "0",
     "Choices": [
       {
@@ -257,6 +262,7 @@
   },
   {
     "Id": "edge_start",
+    "MinEdge": 88,
     "Title": "Ускоренный фоновый запуск Edge",
     "Tab": "Приложения",
     "Group": "Microsoft Edge",
@@ -283,6 +289,7 @@
   },
   {
     "Id": "edge_background",
+    "MinEdge": 77,
     "Title": "Фоновая работа Edge после закрытия",
     "Tab": "Приложения",
     "Group": "Microsoft Edge",
@@ -309,6 +316,8 @@
   },
   {
     "Id": "backgroundapps",
+    "MinBuild": 15063,
+    "Edition": "Business",
     "Title": "Фоновые приложения Windows",
     "Tab": "Приложения",
     "Group": "Политики приложений",
@@ -365,6 +374,7 @@
   },
   {
     "Id": "telemetry",
+    "Edition": "Business",
     "Title": "Уровень диагностических данных Windows",
     "Tab": "Телеметрия",
     "Group": "Диагностика Windows",
@@ -372,7 +382,7 @@
     "Kind": "DWord",
     "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
     "Name": "AllowTelemetry",
-    "Default": "0",
+    "Default": "1",
     "Choices": [
       {
         "Value": "0",
@@ -395,6 +405,8 @@
   },
   {
     "Id": "feedback",
+    "MinBuild": 14393,
+    "Edition": "Business",
     "Title": "Запросы обратной связи",
     "Tab": "Телеметрия",
     "Group": "Диагностика Windows",
@@ -421,6 +433,8 @@
   },
   {
     "Id": "limit_dumps",
+    "MinBuild": 18363,
+    "Edition": "Business",
     "Title": "Дополнительные диагностические дампы",
     "Tab": "Телеметрия",
     "Group": "Диагностика Windows",
@@ -447,6 +461,8 @@
   },
   {
     "Id": "limit_logs",
+    "MinBuild": 18363,
+    "Edition": "Business",
     "Title": "Дополнительные диагностические журналы",
     "Tab": "Телеметрия",
     "Group": "Диагностика Windows",
@@ -473,6 +489,8 @@
   },
   {
     "Id": "tailored",
+    "MinBuild": 15063,
+    "Edition": "Business",
     "Title": "Персональные советы на основе диагностики",
     "Tab": "Телеметрия",
     "Group": "Реклама и история",
@@ -525,6 +543,9 @@
   },
   {
     "Id": "activityfeed",
+    "MinBuild": 17134,
+    "MaxBuild": 21999,
+    "Edition": "Business",
     "Title": "Лента действий Windows",
     "Tab": "Телеметрия",
     "Group": "Реклама и история",
@@ -551,6 +572,9 @@
   },
   {
     "Id": "publishactivity",
+    "MinBuild": 17134,
+    "MaxBuild": 21999,
+    "Edition": "Business",
     "Title": "Публикация действий пользователя",
     "Tab": "Телеметрия",
     "Group": "Реклама и история",
@@ -577,6 +601,7 @@
   },
   {
     "Id": "uploadactivity",
+    "Retired": true,
     "Title": "Отправка истории действий",
     "Tab": "Телеметрия",
     "Group": "Реклама и история",
@@ -965,6 +990,7 @@
   },
   {
     "Id": "gamemode",
+    "MinBuild": 15063,
     "Title": "Игровой режим Windows",
     "Tab": "Игры и GPU",
     "Group": "Игровые функции",
@@ -991,6 +1017,7 @@
   },
   {
     "Id": "capture",
+    "Feature": "GameBar",
     "Title": "Захват экрана Game Bar",
     "Tab": "Игры и GPU",
     "Group": "Игровые функции",
@@ -1017,6 +1044,7 @@
   },
   {
     "Id": "capturepermission",
+    "Feature": "GameBar",
     "Title": "Разрешение записи Game Bar",
     "Tab": "Игры и GPU",
     "Group": "Игровые функции",
@@ -1043,6 +1071,8 @@
   },
   {
     "Id": "capturehistory",
+    "Feature": "GameBar",
+    "MinBuild": 15063,
     "Title": "Запись прошлых моментов Game Bar",
     "Tab": "Игры и GPU",
     "Group": "Игровые функции",
@@ -1069,6 +1099,8 @@
   },
   {
     "Id": "hags",
+    "MinBuild": 19041,
+    "Feature": "HAGS",
     "Title": "Аппаратное планирование GPU (HAGS)",
     "Tab": "Эксперименты",
     "Group": "Графика",
@@ -1099,6 +1131,7 @@
   },
   {
     "Id": "mpo",
+    "Feature": "NVIDIA",
     "Title": "Многоплоскостное наложение (MPO)",
     "Tab": "Эксперименты",
     "Group": "Графика",
@@ -1229,6 +1262,7 @@
   },
   {
     "Id": "searchsuggestions",
+    "MinBuild": 19041,
     "Title": "Подсказки поиска оболочки",
     "Tab": "Эксперименты",
     "Group": "Оболочка",
@@ -1986,6 +2020,8 @@
   },
   {
     "Id": "privacy_camera",
+    "MinBuild": 14393,
+    "Edition": "Business",
     "Title": "Доступ приложений к камере",
     "Tab": "Телеметрия",
     "Group": "Разрешения приложений",
@@ -2013,10 +2049,12 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Pro / Enterprise / Education. На Home поддержка политики не подтверждается."
+    "AppliesTo": "Действует для приложений, которые используют соответствующее разрешение Windows."
   },
   {
     "Id": "privacy_microphone",
+    "MinBuild": 14393,
+    "Edition": "Business",
     "Title": "Доступ приложений к микрофону",
     "Tab": "Телеметрия",
     "Group": "Разрешения приложений",
@@ -2044,10 +2082,12 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Pro / Enterprise / Education. На Home поддержка политики не подтверждается."
+    "AppliesTo": "Действует для приложений, которые используют соответствующее разрешение Windows."
   },
   {
     "Id": "privacy_location",
+    "MinBuild": 14393,
+    "Edition": "Business",
     "Title": "Доступ приложений к геопозиции",
     "Tab": "Телеметрия",
     "Group": "Разрешения приложений",
@@ -2075,10 +2115,12 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Pro / Enterprise / Education. На Home поддержка политики не подтверждается."
+    "AppliesTo": "Действует для приложений, которые используют соответствующее разрешение Windows."
   },
   {
     "Id": "privacy_contacts",
+    "MinBuild": 14393,
+    "Edition": "Business",
     "Title": "Доступ приложений к контактам",
     "Tab": "Телеметрия",
     "Group": "Разрешения приложений",
@@ -2106,10 +2148,12 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Pro / Enterprise / Education. На Home поддержка политики не подтверждается."
+    "AppliesTo": "Действует для приложений, которые используют соответствующее разрешение Windows."
   },
   {
     "Id": "privacy_calendar",
+    "MinBuild": 14393,
+    "Edition": "Business",
     "Title": "Доступ приложений к календарю",
     "Tab": "Телеметрия",
     "Group": "Разрешения приложений",
@@ -2137,10 +2181,12 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Pro / Enterprise / Education. На Home поддержка политики не подтверждается."
+    "AppliesTo": "Действует для приложений, которые используют соответствующее разрешение Windows."
   },
   {
     "Id": "privacy_notifications",
+    "MinBuild": 14393,
+    "Edition": "Business",
     "Title": "Чтение уведомлений приложениями",
     "Tab": "Телеметрия",
     "Group": "Разрешения приложений",
@@ -2168,10 +2214,12 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Pro / Enterprise / Education. На Home поддержка политики не подтверждается."
+    "AppliesTo": "Действует для приложений, которые используют соответствующее разрешение Windows."
   },
   {
     "Id": "consumer",
+    "MinBuild": 14393,
+    "Edition": "Enterprise",
     "Title": "Предложения потребительских приложений",
     "Tab": "Интерфейс",
     "Group": "Советы Windows",
@@ -2199,10 +2247,12 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Enterprise / Education; поддержка на других редакциях и отдельных сборках не гарантируется."
+    "AppliesTo": "На управляемом компьютере политика организации может переопределить этот параметр."
   },
   {
     "Id": "spotlight",
+    "MinBuild": 14393,
+    "Edition": "Enterprise",
     "Title": "Все функции Windows Spotlight",
     "Tab": "Интерфейс",
     "Group": "Советы Windows",
@@ -2230,10 +2280,12 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Enterprise / Education; поддержка на других редакциях и отдельных сборках не гарантируется."
+    "AppliesTo": "На управляемом компьютере политика организации может переопределить этот параметр."
   },
   {
     "Id": "spotlight_notifications",
+    "MinBuild": 15063,
+    "Edition": "Enterprise",
     "Title": "Советы Spotlight в уведомлениях",
     "Tab": "Интерфейс",
     "Group": "Советы Windows",
@@ -2261,10 +2313,12 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Enterprise / Education; поддержка на других редакциях и отдельных сборках не гарантируется."
+    "AppliesTo": "На управляемом компьютере политика организации может переопределить этот параметр."
   },
   {
     "Id": "spotlight_settings",
+    "MinBuild": 17134,
+    "Edition": "Enterprise",
     "Title": "Советы Spotlight в Параметрах",
     "Tab": "Интерфейс",
     "Group": "Советы Windows",
@@ -2292,10 +2346,12 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Enterprise / Education; поддержка на других редакциях и отдельных сборках не гарантируется."
+    "AppliesTo": "На управляемом компьютере политика организации может переопределить этот параметр."
   },
   {
     "Id": "welcome",
+    "MinBuild": 15063,
+    "Edition": "Enterprise",
     "Title": "Экран приветствия после обновлений",
     "Tab": "Интерфейс",
     "Group": "Советы Windows",
@@ -2323,10 +2379,12 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Enterprise / Education; поддержка на других редакциях и отдельных сборках не гарантируется."
+    "AppliesTo": "На управляемом компьютере политика организации может переопределить этот параметр."
   },
   {
     "Id": "tips",
+    "MinBuild": 14393,
+    "Edition": "Enterprise",
     "Title": "Обучающие советы Windows",
     "Tab": "Интерфейс",
     "Group": "Советы Windows",
@@ -2354,10 +2412,11 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Enterprise / Education; поддержка на других редакциях и отдельных сборках не гарантируется."
+    "AppliesTo": "На управляемом компьютере политика организации может переопределить этот параметр."
   },
   {
     "Id": "edge_sleep",
+    "MinEdge": 88,
     "Title": "Спящие вкладки Edge",
     "Tab": "Приложения",
     "Group": "Microsoft Edge",
@@ -2389,6 +2448,7 @@
   },
   {
     "Id": "edge_sleep_timeout",
+    "MinEdge": 88,
     "Title": "Время до сна вкладок Edge",
     "Tab": "Приложения",
     "Group": "Microsoft Edge",
@@ -2448,6 +2508,7 @@
   },
   {
     "Id": "edge_gpu",
+    "MinEdge": 77,
     "Title": "Графическое ускорение Edge",
     "Tab": "Приложения",
     "Group": "Microsoft Edge",
@@ -2479,6 +2540,7 @@
   },
   {
     "Id": "edge_prediction",
+    "MinEdge": 77,
     "Title": "Предварительные сетевые подключения Edge",
     "Tab": "Приложения",
     "Group": "Microsoft Edge",
@@ -2510,6 +2572,7 @@
   },
   {
     "Id": "edge_first_run",
+    "MinEdge": 80,
     "Title": "Приветственный мастер Edge",
     "Tab": "Приложения",
     "Group": "Microsoft Edge",
@@ -2568,7 +2631,7 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Проводник Windows 11. Источник описывает интерфейс; стабильность прямого пути реестра не гарантируется."
+    "AppliesTo": "Параметр Проводника. Расположение значения в реестре может измениться после обновления оболочки."
   },
   {
     "Id": "file_checkboxes",
@@ -2599,7 +2662,7 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Проводник Windows 11. Источник описывает интерфейс; стабильность прямого пути реестра не гарантируется."
+    "AppliesTo": "Параметр Проводника. Расположение значения в реестре может измениться после обновления оболочки."
   },
   {
     "Id": "explorer_status",
@@ -2630,10 +2693,12 @@
     "Restart": "Перезапустите затронутое приложение; для оболочки может понадобиться повторный вход.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Проводник Windows 11. Источник описывает интерфейс; стабильность прямого пути реестра не гарантируется."
+    "AppliesTo": "Параметр Проводника. Расположение значения в реестре может измениться после обновления оболочки."
   },
   {
     "Id": "clipboard_history",
+    "MinBuild": 17763,
+    "Edition": "Business",
     "Title": "История буфера обмена",
     "Tab": "Интерфейс",
     "Group": "Буфер обмена",
@@ -2661,10 +2726,11 @@
     "Restart": "Политика действует без перезагрузки. Проверьте историю сочетанием Win+V.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Pro / Enterprise / Education. Политика управляет разрешением функции; это не гарантия её включения."
+    "AppliesTo": "После разрешения функции пользователь может включить её в параметрах Windows."
   },
   {
     "Id": "edge_efficiency",
+    "MinEdge": 106,
     "Title": "Edge · Режим эффективности",
     "Tab": "Приложения",
     "Group": "Edge · Производительность",
@@ -2696,6 +2762,8 @@
   },
   {
     "Id": "edge_efficiency_ac",
+    "RequiresBattery": true,
+    "MinEdge": 106,
     "Title": "Edge · Эффективность от сети",
     "Tab": "Приложения",
     "Group": "Edge · Производительность",
@@ -2727,6 +2795,7 @@
   },
   {
     "Id": "edge_dnt",
+    "MinEdge": 77,
     "Title": "Edge · Запрос Do Not Track",
     "Tab": "Приложения",
     "Group": "Edge · Конфиденциальность",
@@ -2758,6 +2827,7 @@
   },
   {
     "Id": "edge_search_suggestions",
+    "MinEdge": 77,
     "Title": "Edge · Подсказки в адресной строке",
     "Tab": "Приложения",
     "Group": "Edge · Конфиденциальность",
@@ -2789,6 +2859,7 @@
   },
   {
     "Id": "edge_third_party_cookies",
+    "MinEdge": 77,
     "Title": "Edge · Сторонние cookie",
     "Tab": "Приложения",
     "Group": "Edge · Конфиденциальность",
@@ -2820,6 +2891,7 @@
   },
   {
     "Id": "edge_tracking",
+    "MinEdge": 78,
     "Title": "Edge · Защита от отслеживания",
     "Tab": "Приложения",
     "Group": "Edge · Конфиденциальность",
@@ -2859,6 +2931,8 @@
   },
   {
     "Id": "cloud_search",
+    "MinBuild": 16299,
+    "Edition": "Business",
     "Title": "Облачное содержимое в поиске",
     "Tab": "Интерфейс",
     "Group": "Поиск Windows",
@@ -2890,10 +2964,13 @@
     "Restart": "Проверьте после обновления политики или повторного входа.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Pro, Enterprise и Education. На управляемом ПК применяются политики организации."
+    "AppliesTo": "На управляемом ПК применяются политики организации."
   },
   {
     "Id": "search_highlights",
+    "MinBuild": 19042,
+    "Edition": "Business",
+    "Feature": "SearchHighlights",
     "Title": "Подборки в поиске Windows",
     "Tab": "Интерфейс",
     "Group": "Поиск Windows",
@@ -2921,7 +2998,7 @@
     "Restart": "Проверьте после обновления политики или повторного входа.",
     "Min": 0,
     "Max": 0,
-    "AppliesTo": "Windows 11 Pro, Enterprise и Education. На управляемом ПК применяются политики организации."
+    "AppliesTo": "На управляемом ПК применяются политики организации."
   },
   {
     "Id": "epp_ac",
@@ -3062,5 +3139,452 @@
     "Min": 60,
     "Max": 86400,
     "AppliesTo": "Поведение зависит от доступных режимов сна и параметров устройства."
+  },
+  {
+    "Id": "win10_small_taskbar",
+    "Title": "Маленькие кнопки панели задач",
+    "Tab": "Интерфейс",
+    "Group": "Панель задач",
+    "MaxBuild": 21999,
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "Name": "TaskbarSmallIcons",
+    "Default": "1",
+    "Detail": "Уменьшает кнопки и высоту панели задач для текущего пользователя. Подходит, когда нужно оставить больше места для окон.",
+    "Choices": [
+      {
+        "Value": "1",
+        "Label": "Маленькие кнопки"
+      },
+      {
+        "Value": "0",
+        "Label": "Обычные кнопки"
+      },
+      {
+        "Value": "@default",
+        "Label": "Как задано системой"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://support.microsoft.com/windows/experience/personalization/customize-the-taskbar-in-windows",
+    "Restart": "Повторный вход в Windows."
+  },
+  {
+    "Id": "win10_feeds",
+    "Title": "Новости и интересы на панели задач",
+    "Tab": "Интерфейс",
+    "Group": "Панель задач",
+    "Detail": "Управляет лентой погоды и новостей на панели задач. После отключения лента исчезнет у всех пользователей компьютера.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds",
+    "Name": "EnableFeeds",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Отключить"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить"
+      },
+      {
+        "Value": "@default",
+        "Label": "Как задано системой"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-feeds",
+    "Restart": "Повторный вход в Windows.",
+    "MinBuild": 19041,
+    "MaxBuild": 21999,
+    "Feature": "Feeds",
+    "Edition": "Business"
+  },
+  {
+    "Id": "win11_widgets",
+    "Title": "Виджеты панели задач",
+    "Tab": "Интерфейс",
+    "Group": "Панель задач",
+    "Detail": "Управляет доской виджетов и точкой входа на панели задач. Политика действует для всех пользователей, у которых установлен компонент виджетов.",
+    "Kind": "DWord",
+    "Path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+    "Name": "AllowNewsAndInterests",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Отключить"
+      },
+      {
+        "Value": "1",
+        "Label": "Разрешить"
+      },
+      {
+        "Value": "@default",
+        "Label": "Как задано системой"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-newsandinterests",
+    "Restart": "Повторный вход в Windows.",
+    "MinBuild": 22000,
+    "Feature": "Widgets",
+    "Edition": "Business"
+  },
+  {
+    "Id": "win11_taskbar_alignment",
+    "Title": "Расположение кнопок панели задач",
+    "Tab": "Интерфейс",
+    "Group": "Панель задач",
+    "Detail": "Перемещает кнопки закреплённых приложений и меню «Пуск» к левому краю или к центру панели задач текущего пользователя.",
+    "Kind": "DWord",
+    "Path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+    "Name": "TaskbarAl",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Слева"
+      },
+      {
+        "Value": "1",
+        "Label": "По центру"
+      },
+      {
+        "Value": "@default",
+        "Label": "Как задано системой"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://support.microsoft.com/windows/experience/personalization/customize-the-taskbar-in-windows",
+    "Restart": "Повторный вход в Windows.",
+    "MinBuild": 22000
+  },
+  {
+    "Id": "nvidia_cuda_cache",
+    "Title": "NVIDIA · Кэш компиляции CUDA",
+    "Tab": "Игры и GPU",
+    "Group": "Вычисления на GPU",
+    "Feature": "CUDA",
+    "Detail": "Сохраняет скомпилированные CUDA-ядра на диск. Это сокращает время повторного запуска вычислительных задач, которые используют JIT-компиляцию.",
+    "Kind": "String",
+    "Path": "HKCU:\\Environment",
+    "Name": "CUDA_CACHE_DISABLE",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Использовать кэш"
+      },
+      {
+        "Value": "1",
+        "Label": "Отключить кэш"
+      },
+      {
+        "Value": "@default",
+        "Label": "Как задано драйвером"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html",
+    "Restart": "После выхода из учётной записи и нового входа запустите приложение повторно."
+  },
+  {
+    "Id": "nvidia_cuda_cache_size",
+    "Title": "NVIDIA · Размер кэша CUDA",
+    "Tab": "Игры и GPU",
+    "Group": "Вычисления на GPU",
+    "Feature": "CUDA",
+    "Detail": "Задаёт предел дискового кэша CUDA для текущего пользователя. Больший предел может уменьшить число повторных компиляций и увеличить расход места на диске.",
+    "Kind": "String",
+    "Path": "HKCU:\\Environment",
+    "Name": "CUDA_CACHE_MAXSIZE",
+    "Default": "1073741824",
+    "Choices": [
+      {
+        "Value": "268435456",
+        "Label": "256 МиБ"
+      },
+      {
+        "Value": "1073741824",
+        "Label": "1 ГиБ"
+      },
+      {
+        "Value": "2147483648",
+        "Label": "2 ГиБ"
+      },
+      {
+        "Value": "@default",
+        "Label": "Как задано драйвером"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html",
+    "Restart": "После выхода из учётной записи и нового входа запустите приложение повторно."
+  },
+  {
+    "Id": "intel_neo_cache_size",
+    "Title": "Intel · Размер кэша компиляции GPU",
+    "Tab": "Игры и GPU",
+    "Group": "Вычисления на GPU",
+    "Feature": "IntelNEO",
+    "Detail": "Задаёт предел дискового кэша скомпилированных ядер Intel Compute Runtime. Им пользуются приложения OpenCL и Level Zero.",
+    "Kind": "String",
+    "Path": "HKCU:\\Environment",
+    "Name": "NEO_CACHE_MAX_SIZE",
+    "Default": "1073741824",
+    "Choices": [
+      {
+        "Value": "268435456",
+        "Label": "256 МиБ"
+      },
+      {
+        "Value": "1073741824",
+        "Label": "1 ГиБ"
+      },
+      {
+        "Value": "2147483648",
+        "Label": "2 ГиБ"
+      },
+      {
+        "Value": "@default",
+        "Label": "Как задано драйвером"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://github.com/intel/compute-runtime/blob/master/programmers-guide/COMPILER_CACHE.md",
+    "Restart": "После выхода из учётной записи и нового входа запустите приложение повторно."
+  },
+  {
+    "Id": "amd_hip_queues",
+    "Title": "AMD · Аппаратные очереди HIP",
+    "Tab": "Игры и GPU",
+    "Group": "Вычисления на GPU",
+    "Feature": "HIP",
+    "Detail": "Ограничивает число аппаратных очередей на устройство для вычислительных приложений HIP. Оптимальное значение зависит от параллелизма конкретной задачи.",
+    "Kind": "String",
+    "Path": "HKCU:\\Environment",
+    "Name": "GPU_MAX_HW_QUEUES",
+    "Default": "4",
+    "Choices": [
+      {
+        "Value": "2",
+        "Label": "2 очереди"
+      },
+      {
+        "Value": "4",
+        "Label": "4 очереди"
+      },
+      {
+        "Value": "8",
+        "Label": "8 очередей"
+      },
+      {
+        "Value": "@default",
+        "Label": "Как задано средой HIP"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://rocm.docs.amd.com/projects/HIP/en/latest/reference/env_variables.html",
+    "Restart": "После выхода из учётной записи и нового входа запустите приложение повторно."
+  },
+  {
+    "Id": "intel_gpu_power_ac",
+    "Title": "Intel · Питание графики от сети",
+    "Tab": "Игры и GPU",
+    "Group": "Энергопотребление GPU",
+    "Feature": "Intel",
+    "Detail": "Задаёт предпочтение производительности или энергосбережения графики в копии текущей схемы питания. Список доступен, когда драйвер зарегистрировал этот параметр.",
+    "Kind": "Power",
+    "Path": "44f3beca-a7c0-460e-9df2-bb8b99e0cba6",
+    "Name": "3619c3f2-afb2-4afc-b0e9-e7fef372de36",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Энергосбережение"
+      },
+      {
+        "Value": "1",
+        "Label": "Баланс"
+      },
+      {
+        "Value": "2",
+        "Label": "Производительность"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://www.intel.com/content/dam/support/us/en/documents/boardsandkits/gfx_emgd_usersguide.pdf",
+    "Restart": "При активации копии схемы питания."
+  },
+  {
+    "Id": "intel_gpu_power_dc",
+    "Title": "Intel · Питание графики от батареи",
+    "Tab": "Игры и GPU",
+    "Group": "Энергопотребление GPU",
+    "Feature": "Intel",
+    "Detail": "Задаёт предпочтение производительности или энергосбережения графики в копии текущей схемы питания. Список доступен, когда драйвер зарегистрировал этот параметр.",
+    "Kind": "PowerDC",
+    "Path": "44f3beca-a7c0-460e-9df2-bb8b99e0cba6",
+    "Name": "3619c3f2-afb2-4afc-b0e9-e7fef372de36",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Энергосбережение"
+      },
+      {
+        "Value": "1",
+        "Label": "Баланс"
+      },
+      {
+        "Value": "2",
+        "Label": "Производительность"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://www.intel.com/content/dam/support/us/en/documents/boardsandkits/gfx_emgd_usersguide.pdf",
+    "Restart": "При активации копии схемы питания."
+  },
+  {
+    "Id": "amd_gpu_power_ac",
+    "Title": "AMD · Питание графики от сети",
+    "Tab": "Игры и GPU",
+    "Group": "Энергопотребление GPU",
+    "Feature": "AMD",
+    "Detail": "Задаёт предпочтение производительности или энергосбережения графики в копии текущей схемы питания. Список доступен, когда драйвер зарегистрировал этот параметр.",
+    "Kind": "Power",
+    "Path": "f693fb01-e858-4f00-b20f-f30e12ac06d6",
+    "Name": "191f65b5-d45c-4a4f-8aae-1ab8bfd980e6",
+    "Default": "1",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Энергосбережение"
+      },
+      {
+        "Value": "1",
+        "Label": "Производительность"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://www.amd.com/en/resources/support-articles/faqs/DH-004.html",
+    "Restart": "При активации копии схемы питания."
+  },
+  {
+    "Id": "amd_gpu_power_dc",
+    "Title": "AMD · Питание графики от батареи",
+    "Tab": "Игры и GPU",
+    "Group": "Энергопотребление GPU",
+    "Feature": "AMD",
+    "Detail": "Задаёт предпочтение производительности или энергосбережения графики в копии текущей схемы питания. Список доступен, когда драйвер зарегистрировал этот параметр.",
+    "Kind": "PowerDC",
+    "Path": "f693fb01-e858-4f00-b20f-f30e12ac06d6",
+    "Name": "191f65b5-d45c-4a4f-8aae-1ab8bfd980e6",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Энергосбережение"
+      },
+      {
+        "Value": "1",
+        "Label": "Производительность"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://www.amd.com/en/resources/support-articles/faqs/DH-004.html",
+    "Restart": "При активации копии схемы питания."
+  },
+  {
+    "Id": "nvidia_fps",
+    "Title": "NVIDIA · Максимальная частота кадров",
+    "Tab": "Игры и GPU",
+    "Group": "Глобальный профиль NVIDIA",
+    "Feature": "NVIDIA",
+    "Kind": "NvidiaDword",
+    "Path": "NVIDIA DRS",
+    "Name": "FRL_FPS",
+    "Detail": "Ограничивает частоту кадров в глобальном профиле драйвера. Это может снизить энергопотребление и нагрев. Индивидуальный профиль игры имеет приоритет.",
+    "Default": "60",
+    "Choices": [
+      {
+        "Value": "0",
+        "Label": "Без ограничения"
+      },
+      {
+        "Value": "30",
+        "Label": "30 кадр/с"
+      },
+      {
+        "Value": "60",
+        "Label": "60 кадр/с"
+      },
+      {
+        "Value": "90",
+        "Label": "90 кадр/с"
+      },
+      {
+        "Value": "120",
+        "Label": "120 кадр/с"
+      },
+      {
+        "Value": "144",
+        "Label": "144 кадр/с"
+      },
+      {
+        "Value": "165",
+        "Label": "165 кадр/с"
+      },
+      {
+        "Value": "240",
+        "Label": "240 кадр/с"
+      },
+      {
+        "Value": "@default",
+        "Label": "По умолчанию в драйвере"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h",
+    "Restart": "Перезапустите игру."
+  },
+  {
+    "Id": "nvidia_filter",
+    "Title": "NVIDIA · Качество фильтрации текстур",
+    "Tab": "Игры и GPU",
+    "Group": "Глобальный профиль NVIDIA",
+    "Feature": "NVIDIA",
+    "Kind": "NvidiaDword",
+    "Path": "NVIDIA DRS",
+    "Name": "QUALITY_ENHANCEMENTS",
+    "Detail": "Меняет баланс качества фильтрации текстур и производительности в глобальном профиле NVIDIA. Результат зависит от игры и её собственных настроек.",
+    "Default": "0",
+    "Choices": [
+      {
+        "Value": "4294967286",
+        "Label": "Высокое качество"
+      },
+      {
+        "Value": "0",
+        "Label": "Качество"
+      },
+      {
+        "Value": "10",
+        "Label": "Производительность"
+      },
+      {
+        "Value": "20",
+        "Label": "Высокая производительность"
+      },
+      {
+        "Value": "@default",
+        "Label": "По умолчанию в драйвере"
+      }
+    ],
+    "Risk": "Обычная",
+    "Source": "https://github.com/NVIDIA/nvapi/blob/main/NvApiDriverSettings.h",
+    "Restart": "Перезапустите игру."
   }
 ]

@@ -72,10 +72,10 @@ internal sealed class SettingsBackupStore {
                 catch (FileNotFoundException) { return; }
                 catch (DirectoryNotFoundException) { return; }
             }
-            CleanupFiles.WithDirectories(directory, () => {
+            CleanupFiles.WithWritableDirectory(directory, () => {
                 RequireSecurity(Directory.GetAccessControl(directory), SecurityFor(principal));
                 result = action();
-            }, true);
+            });
         }, true);
         return result;
     }

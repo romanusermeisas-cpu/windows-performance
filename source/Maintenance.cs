@@ -199,14 +199,15 @@ static class CleanupFiles {
         CanonicalPath(path);
         string content = null;
         WithDirectories(Path.GetDirectoryName(path), () => {
-            using (var handle = Open(path, 0x80000000, ShareRead, 0)) {
+            using (var handle = Open(path, 0x80000000, (uint)(FileShare.Read | FileShare.Delete), 0)) {
                 var info = Info(handle);
                 if ((info.Attributes & (FileAttributes.ReparsePoint | FileAttributes.Offline | FileAttributes.Directory)) != 0 ||
                     info.Bytes > 1024 * 1024) throw new IOException("Неподдерживаемый файл метаданных Steam.");
+                VerifyOpenedPath(handle,path);
                 using (var stream = new FileStream(handle, FileAccess.Read))
                 using (var reader = new StreamReader(stream, Encoding.UTF8, true)) content = reader.ReadToEnd();
             }
-        });
+        },verifyLeaf:true,allowWrites:true);
         return content;
     }
 
@@ -219,6 +220,14 @@ static class CleanupFiles {
                 throw new IOException("Ссылка или перенаправление пропущены.");
             return handle;
         } catch { handle.Dispose(); throw; }
+    }
+
+    // The caller holds the parent chain. Pin this directory while allowing writes to its contents.
+    internal static void WithWritableDirectory(string path, Action action) {
+        using (var handle = OpenDirectory(path, allowWrites: true)) {
+            VerifyOpenedPath(handle, path);
+            action();
+        }
     }
 
     // Hold each ancestor without FILE_SHARE_DELETE until the leaf handle is closed.
@@ -330,15 +339,15 @@ static class CleanupFiles {
     }
 
     public static FileScan Scan(CleanupFolder[] folders, DateTime cutoff, CancellationToken cancel = default(CancellationToken), MaintenanceResult warnings=null) {
-        return ScanFolders(folders,cutoff,cancel,null,null,warnings,false);
+        return ScanFolders(folders,cutoff,cancel,null,null,warnings);
     }
 
-    internal static FileScan ScanBounded(CleanupFolder[] folders, DateTime cutoff, CancellationToken cancel, int fileLimit, MaintenanceResult warnings=null,bool shareDirectoryWrites=false,int visitLimit=MaxEntries) {
-        return ScanFolders(folders,cutoff,cancel,fileLimit,visitLimit,warnings,shareDirectoryWrites);
+    internal static FileScan ScanBounded(CleanupFolder[] folders, DateTime cutoff, CancellationToken cancel, int fileLimit, MaintenanceResult warnings=null,int visitLimit=MaxEntries) {
+        return ScanFolders(folders,cutoff,cancel,fileLimit,visitLimit,warnings);
     }
 
     static FileScan ScanFolders(CleanupFolder[] folders,DateTime cutoff,CancellationToken cancel,int? fileLimit,int? visitLimit,
-        MaintenanceResult warnings,bool shareDirectoryWrites) {
+        MaintenanceResult warnings) {
         var scan = new FileScan(warnings);
         var seen = new HashSet<string>(StringComparer.Ordinal);
         string[] personal = PersonalFolders();
@@ -356,7 +365,7 @@ static class CleanupFiles {
                     try {
                         if (Protected(cache, guard)) throw new IOException("Личная папка защищена от очистки.");
                         var concrete = new CleanupFolder(folder.Title, cache, downloads ? CacheLayout.Downloads : CacheLayout.Folder, folder.ProcessName);
-                        WithDirectories(cache, () => Walk(concrete,cache,cutoff,scan,0,cancel,guard,fileLimit,shareDirectoryWrites,visitLimit),true,shareDirectoryWrites);
+                        WithDirectories(cache, () => Walk(concrete,cache,cutoff,scan,0,cancel,guard,fileLimit,visitLimit),verifyLeaf:true,allowWrites:true);
                     } catch (Win32Exception ex) {
                         if (ex.NativeErrorCode != 2 && ex.NativeErrorCode != 3) scan.Result.Skip(cache, ex);
                     } catch (Exception ex) { if (!ItemError(ex)) throw; scan.Result.Skip(cache, ex); }
@@ -376,7 +385,7 @@ static class CleanupFiles {
     }
 
     static void Walk(CleanupFolder folder,string dir,DateTime cutoff,FileScan scan,int depth,CancellationToken cancel,string[] personal,
-        int? fileLimit,bool shareDirectoryWrites,int? visitLimit) {
+        int? fileLimit,int? visitLimit) {
         try {
             foreach (string item in Directory.EnumerateFileSystemEntries(dir)) {
                 cancel.ThrowIfCancellationRequested();
@@ -393,10 +402,7 @@ static class CleanupFiles {
                     if ((flags & FileAttributes.Directory) != 0) {
                         if (Protected(path, personal)) { scan.Result.Skip(path, new IOException("Личная папка защищена от очистки.")); continue; }
                         if (depth >= MaxDepth) { scan.Result.Skip(path, new IOException("Достигнут предел глубины.")); continue; }
-                        using (var child=OpenDirectory(path,shareDirectoryWrites)) {
-                            if(shareDirectoryWrites) VerifyOpenedPath(child,path);
-                            Walk(folder,path,cutoff,scan,depth+1,cancel,personal,fileLimit,shareDirectoryWrites,visitLimit);
-                        }
+                        WithWritableDirectory(path, () => Walk(folder,path,cutoff,scan,depth+1,cancel,personal,fileLimit,visitLimit));
                         if (scan.Limited) return;
                         continue;
                     }
@@ -550,7 +556,7 @@ sealed partial class RegistryCleanup {
         Util.Under(path,Backups);
         if(journal.Entries.Any(item=>item.State!="Pending")) throw new InvalidDataException("Повреждён исходный снимок очистки.");
         string digest=Util.Fingerprint(journal);
-        using(var stream=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read)) {
+        using(var stream=Util.OpenSnapshot(path)) {
             if(stream.Length!=digest.Length+journal.Entries.Length) throw new InvalidDataException("Повреждён журнал хода очистки.");
             using(var reader=new BinaryReader(stream,Encoding.ASCII)) {
                 if(Encoding.ASCII.GetString(reader.ReadBytes(digest.Length))!=digest)
@@ -616,13 +622,25 @@ sealed partial class RegistryCleanup {
         });
     }
 
-    internal RegistryCleanupJournal ReadBackup(string file) {
+    RegistryCleanupJournal ReadSnapshot(string file) {
         Util.Under(file,Backups);
         var journal=Util.Load<RegistryCleanupJournal>(file);
         if(journal==null || (journal.Version!=1 && journal.Version!=2) || journal.UserSid!=Util.Sid || journal.Machine!=Util.Machine)
             throw new InvalidDataException("Копия другого пользователя, компьютера или формата.");
         Validate(journal.Entries);
-        if(journal.Version==2) LoadProgress(file,journal);
+        return journal;
+    }
+
+    internal RegistryCleanupJournal ReadBackup(string file) {
+        var journal=ReadSnapshot(file);
+        if(journal.Version==2) {
+            try { LoadProgress(file,journal); }
+            catch(FileNotFoundException) {
+                // Finalization publishes the complete snapshot before removing its progress file.
+                journal=ReadSnapshot(file);
+                if(journal.Version!=1) throw;
+            }
+        }
         journal.SerializeForRecovery(false);
         return journal;
     }

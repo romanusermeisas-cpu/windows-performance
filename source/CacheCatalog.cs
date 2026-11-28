@@ -62,7 +62,7 @@ sealed class CleanupFolder {
                 if ((File.GetAttributes(full) & (FileAttributes.ReparsePoint | FileAttributes.Offline)) == 0)
                     items.Add(full);
             }
-        });
+        },verifyLeaf:true,allowWrites:true);
         return items.ToArray();
     }
 

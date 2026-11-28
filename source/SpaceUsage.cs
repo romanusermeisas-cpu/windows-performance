@@ -81,7 +81,7 @@ sealed class SpaceUsage {
         cancel.ThrowIfCancellationRequested();
         try {
             // Pin the current path only for the duration of its flat enumeration.
-            CleanupFiles.WithDirectories(node.Path, () => ReadDirectory(node, depth), !keepMap,volumeGuid:volumeGuid);
+            CleanupFiles.WithDirectories(node.Path, () => ReadDirectory(node, depth), verifyLeaf:true,allowWrites:true,volumeGuid:volumeGuid);
         } catch (Exception ex) {
             if (node.Parent == null || !CleanupFiles.ItemError(ex)) throw;
             Skipped++;

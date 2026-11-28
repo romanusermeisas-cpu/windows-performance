@@ -12,7 +12,9 @@ internal static class TestSettingsExtensions {
         return engine.ApplyConfirmed(selected,allowExperimental,engine.Prepare(selected,allowExperimental).Digest);
     }
 }
-public class FakeSystem : ISystem {
+public class FakeSystem : ISystem, INvidiaProfile {
+    RegData INvidiaProfile.ReadNvidia(string name) { return ReadReg("NVIDIA",name); }
+    void INvidiaProfile.WriteNvidia(string name,RegData value) { WriteReg("NVIDIA",name,value); }
     public Dictionary<string,RegData> Reg=new Dictionary<string,RegData>();
     public Dictionary<string,ServiceData> Services=new Dictionary<string,ServiceData>();
     public Dictionary<string,TaskData> Tasks=new Dictionary<string,TaskData>();
@@ -487,9 +489,13 @@ public static partial class Tests {
             int beforePowerReads=fake.ActivePowerReads;
             InventoryReport inventory=e.Inventory(options.ToDictionary(o=>o.Id,o=>o.Default),new HashSet<string>{"menus"});
             Check(fake.ActivePowerReads==beforePowerReads+1,"One active power scheme snapshot for a full inventory");
-            Check(inventory.Settings.Length==options.Length&&inventory.Settings.Single(x=>x.Id=="menus").Selected,"Inventory includes all settings and explicit selection");
+            Check(inventory.Settings.All(item=>item.State.Available) && !inventory.Settings.Any(item=>item.Id=="sw2020") &&
+                inventory.Settings.Single(x=>x.Id=="menus").Selected,"Inventory includes applicable settings and explicit selection");
             Check(Engine.InventoryText(inventory).Contains("От батареи"),"Text inventory identifies battery values");
             Check(fake.Writes==beforeInventory,"Inventory export performs no system writes");
+            var invalidTargets=options.ToDictionary(o=>o.Id,o=>o.Default);
+            invalidTargets["sw2020"]="invalid";
+            Throws(()=>e.Inventory(invalidTargets,new HashSet<string>()),"A malformed target cannot silently disappear from an inventory export");
             var history=e.History();
             Check(history.Length>0&&history.All(x=>x.Status=="Restored"),"History includes restored transactions");
             string damaged=Path.Combine(e.Backups,"zz-damaged","journal.json");Directory.CreateDirectory(Path.GetDirectoryName(damaged));File.WriteAllText(damaged,"{");
@@ -501,7 +507,7 @@ public static partial class Tests {
             Check(fake.ReadReg(policy.Path,policy.Name).Number==0,"Policy removal can be rolled back");
             var shortcut=e.Get("sw2020");string file=e.Shortcut(shortcut);File.WriteAllText(file,"fixture");
             e.Apply(new[]{Pick(shortcut.Id,"0")},false);first=e.Latest();
-            Check(!File.Exists(file)&&e.Probe(shortcut,"0").Done,"Startup shortcut moved and detected");
+            Check(!File.Exists(file)&&!e.Probe(shortcut,"0").Available,"Removed startup shortcut disappears from applicable settings");
             File.WriteAllText(file,"conflict");
             Throws(()=>e.Restore(first),"Conflicting startup shortcut not overwritten");
             Check(File.ReadAllText(file)=="conflict","Conflicting shortcut contents preserved");
@@ -534,6 +540,7 @@ public static partial class Tests {
             }finally{using(var hive=RegistryKey.OpenBaseKey(RegistryHive.CurrentUser,RegistryView.Registry64))hive.DeleteSubKey(key.Substring(6),false);}
             Check(!real.ReadReg(key,"Keep").Exists,"Temporary native registry fixture cleaned");
             TestReviewedSettings(root,options);
+            TestCompatibility(root,options);
             TestWorkerChannel();
             TestSettingsSecurity(root,options);
             TestHistoryIsolation(root);

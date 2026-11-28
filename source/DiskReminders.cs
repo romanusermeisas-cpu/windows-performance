@@ -165,7 +165,7 @@ sealed class DiskReminders : IDisposable {
             int fileLimit=filesLeft/remaining, visitLimit=visitsLeft/remaining;
             if(fileLimit==0 || visitLimit==0) continue;
             var folder=folders[(first+i)%folders.Length];
-            var scan=CleanupFiles.ScanBounded(new[]{folder},cutoff,token,fileLimit,shareDirectoryWrites:true,visitLimit:visitLimit);
+            var scan=CleanupFiles.ScanBounded(new[]{folder},cutoff,token,fileLimit,visitLimit:visitLimit);
             filesLeft-=scan.Files.Count;
             visitsLeft-=checked((int)scan.Visited);
             foreach(var file in scan.Files) {

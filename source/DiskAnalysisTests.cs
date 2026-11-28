@@ -1,10 +1,46 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
+using Microsoft.Win32.SafeHandles;
 
 namespace WindowsPerformance {
 public static partial class Tests {
+    [DllImport("kernel32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern SafeFileHandle CreateFile(string path,uint access,FileShare share,IntPtr security,
+        uint disposition,uint flags,IntPtr template);
+
+    static void TestActiveDirectoryScans(string root) {
+        string profiles=Directory.CreateDirectory(Path.Combine(root,"ActiveProfiles")).FullName;
+        string entries=Directory.CreateDirectory(Path.Combine(profiles,@"profile\cache2\entries")).FullName;
+        string nested=Directory.CreateDirectory(Path.Combine(entries,"nested")).FullName;
+        string file=Path.Combine(nested,"old.bin");
+        File.WriteAllBytes(file,new byte[32]);
+        DateTime cutoff=DateTime.UtcNow.AddDays(-7);
+        File.SetLastWriteTimeUtc(file,cutoff.AddDays(-1));
+        const uint addFile=2, openExisting=3, backupSemantics=0x02000000;
+        var share=FileShare.ReadWrite | FileShare.Delete;
+        using(var profileWriter=CreateFile(profiles,addFile,share,IntPtr.Zero,openExisting,backupSemantics,IntPtr.Zero))
+        using(var nestedWriter=CreateFile(nested,addFile,share,IntPtr.Zero,openExisting,backupSemantics,IntPtr.Zero)) {
+            if(profileWriter.IsInvalid || nestedWriter.IsInvalid) throw new IOException("Cannot open directory writer for scan fixture.");
+            var rule=new CleanupFolder("Firefox",profiles,CacheLayout.Firefox);
+            var manual=CleanupFiles.Scan(new[]{rule},cutoff);
+            var bounded=CleanupFiles.ScanBounded(new[]{rule},cutoff,CancellationToken.None,10);
+            Check(manual.Files.Count==1 && manual.Files[0].Path==file && manual.Result.Skipped==0 &&
+                bounded.Files.Count==1 && bounded.Files[0].Path==file && bounded.Result.Skipped==0,
+                "Cache discovery and nested scans include directories already open for writing");
+            var map=SpaceUsage.Scan(profiles,CancellationToken.None);
+            var summary=SpaceUsage.Summarize(profiles,CancellationToken.None,100);
+            Check(map.Files==1 && map.Root.Bytes==32 && !map.Root.Partial && summary.Bytes==32 && !summary.Partial,
+                "Disk maps and folder summaries include files under active directory writers");
+            string manifest=Path.Combine(nested,"appmanifest_123.acf");
+            Directory.CreateDirectory(Path.Combine(nested,@"common\Sample"));
+            File.WriteAllText(manifest,"\"appid\" \"123\" \"name\" \"Fixture\" \"installdir\" \"Sample\" \"LastPlayed\" \"0\" \"SizeOnDisk\" \"2147483648\"");
+            Check(SteamStorage.ReadGame(manifest).Id=="123","Steam metadata remains readable with its library open for writing");
+        }
+    }
+
     static void TestWeeklyCacheBudgets(string root) {
         string early=Directory.CreateDirectory(Path.Combine(root,"weekly-tiny")).FullName;
         string later=Directory.CreateDirectory(Path.Combine(root,"weekly-large")).FullName;
@@ -253,6 +289,8 @@ public static partial class Tests {
         Check(stopped && restarted.ReadBackup(file).Entries.Select(e=>e.State).SequenceEqual(new[]{"Removed","Started","Pending"}),
             "A fresh process recovers confirmed, in-flight and untouched registry rows");
         string progress=File.ReadAllText(file+".progress");
+        File.Delete(file+".progress");
+        Throws(()=>restarted.ReadBackup(file),"An unfinished registry snapshot requires its progress file");
         Util.SaveText(file+".progress",new string('0',64)+progress.Substring(64));
         int writes=fake.Writes;
         Throws(()=>restarted.Restore(file),"Registry recovery rejects progress from another snapshot");
@@ -266,6 +304,7 @@ public static partial class Tests {
     }
 
     static void TestDiskAnalysis(string root) {
+        TestActiveDirectoryScans(root);
         TestInterruptedRegistryCleanup(root);
         var observed=new CleanupFiles.FileSnapshot {Identity=new CleanupFiles.FileIdentity {Volume=7,Low=9,High=1}};
         var replacement=observed;

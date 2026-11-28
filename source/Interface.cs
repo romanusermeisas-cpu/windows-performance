@@ -29,8 +29,10 @@ public partial class MainWindow : Form {
     readonly Dictionary<string,ResultTable> tables=new Dictionary<string,ResultTable>();
     readonly TabControl tabs=new TabControl {Dock=DockStyle.Fill};
     readonly TabControl sections=new TabControl {Dock=DockStyle.Fill};
-    readonly MaintenancePanel maintenance;
-    readonly StartupPanel startup;
+    MaintenancePanel maintenance;
+    StartupPanel startup;
+    bool readingSettings;
+    bool SecondaryBusy { get { return (maintenance!=null && maintenance.Busy) || (startup!=null && startup.Busy); } }
     readonly TextBox search=new TextBox {Width=230, AccessibleName="Поиск настроек"};
     readonly TableSelector filter=new TableSelector {AccessibleName="Фильтр состояния",Width=195};
     readonly CheckBox experiments=new CheckBox {Text="Разрешить экспериментальные изменения",AutoSize=true};
@@ -65,20 +67,26 @@ public partial class MainWindow : Form {
         var cleanupPage=new TabPage("Анализ и очистка");
         if(render==null && !Util.Admin) {
             preferences=preferences??DiskReminders.Read(DiskReminders.PreferencesPath);
-            reminders=new DiskReminders(this,()=>busy || (maintenance!=null && maintenance.Busy) || (startup!=null && startup.Busy) || !Enabled,
-                async ()=>{ RestoreMaintenance(); await maintenance.ReviewSystemVolume(); },preferences);
+            reminders=new DiskReminders(this,()=>busy || SecondaryBusy || !Enabled,
+                async ()=>{ RestoreMaintenance(); if(sections.SelectedTab==cleanupPage) await maintenance.ReviewSystemVolume(); },preferences);
         }
-        maintenance=new MaintenancePanel(engine,reminders==null ? null : (Action)reminders.Configure) { Dock=DockStyle.Fill };
         settingsPage.Controls.Add(layout);
-        cleanupPage.Controls.Add(maintenance);
         var startupPage=new TabPage("Автозагрузка");
-        startup=new StartupPanel(new StartupEntries(engine.Sys,Environment.GetFolderPath(Environment.SpecialFolder.Startup),engine.CommonStartup));
-        startupPage.Controls.Add(startup);
         sections.TabPages.AddRange(new[]{settingsPage,cleanupPage,startupPage});
         sections.SelectedIndexChanged+=async delegate {
-            if(sections.SelectedTab==startupPage && !startup.Loaded) await startup.RefreshEntries();
+            if(sections.SelectedTab==cleanupPage && maintenance==null) {
+                maintenance=new MaintenancePanel(engine,reminders==null ? null : (Action)reminders.Configure) { Dock=DockStyle.Fill };
+                cleanupPage.Controls.Add(maintenance);
+            }
+            if(sections.SelectedTab==startupPage) {
+                if(startup==null) {
+                    startup=new StartupPanel(new StartupEntries(engine.Sys,Environment.GetFolderPath(Environment.SpecialFolder.Startup),engine.CommonStartup));
+                    startupPage.Controls.Add(startup);
+                }
+                if(!startup.Loaded) await startup.RefreshEntries();
+            }
         };
-        sections.Selecting+=delegate(object sender,TabControlCancelEventArgs args){args.Cancel=busy||maintenance.Busy||startup.Busy;};
+        sections.Selecting+=delegate(object sender,TabControlCancelEventArgs args){args.Cancel=busy||SecondaryBusy;};
         DesktopStyle.Navigation(sections,"Разделы программы",true);
         DesktopStyle.Navigation(tabs,"Категории настроек");
         Controls.Add(sections);
@@ -90,7 +98,7 @@ public partial class MainWindow : Form {
         layout.Controls.Add(header,0,0);
         levels.Changed+=delegate {SelectLevel();};
         profile.SetItems(new object[]{"Профиль задач: вручную","Добавить: универсальный","Добавить: для игр","Добавить: для вычислений","Добавить: экономия батареи"}); profile.SelectedIndex=0;
-        filter.SetItems(new object[]{"Показать: все","Только выбранные новые","Только несовпадающие","Только совпавшие","Только недоступные","Без экспериментов"}); filter.SelectedIndex=0;
+        filter.SetItems(new object[]{"Все доступные","Только выбранные новые","Только несовпадающие","Только совпавшие","Без экспериментов"}); filter.SelectedIndex=0;
         Button refresh=Button("Обновить состояние",170,async delegate {await Task.WhenAll(RefreshComputer(),RefreshStates(true));});
         Button clear=Button("Снять новые",115,delegate {ForgetLevel(); picked.Clear(); foreach(var p in states.Where(x=>x.Value.Done)) picked.Add(p.Key); Rebuild();});
         toolbar.AutoSize=true;
@@ -173,6 +181,7 @@ public partial class MainWindow : Form {
                 profile.SelectedIndex==3?new[]{"transparency","animations","taskbar","cpu_min","cpu_max","pcie","sleep_ac"}:
                 new[]{"cpu_min_dc","cpu_max_dc","pcie_dc","disk_idle_dc","sleep_dc","display_dc"};
             foreach(string id in ids) {
+                if(!states[id].Available) continue;
                 Option o=engine.Get(id); values[id]=o.Default; states[id]=engine.Probe(o,o.Default);
                 if(states[id].Available && (!o.Experimental||experiments.Checked))picked.Add(id);else picked.Remove(id);
             }
@@ -203,7 +212,7 @@ public partial class MainWindow : Form {
                 File.WriteAllText(Path.Combine(dir,"ui-state.txt"),"Profile: "+profile.SelectedIndex+" / "+profile.Text+"\r\nEditor: "+editor.SelectedIndex+" / "+editor.Text+"\r\nChecked: "+picked.Count+"\r\nDone: "+states.Count(x=>x.Value.Done)+"\r\nPending: "+Pending().Length,Encoding.UTF8);
                 using(var bitmap=new Bitmap(Width,Height)){DrawToBitmap(bitmap,new Rectangle(0,0,Width,Height));bitmap.Save(renderPath,System.Drawing.Imaging.ImageFormat.Png);}
                 tabs.SelectedTab=tabs.TabPages.Cast<TabPage>().First(x=>x.Text=="Телеметрия");
-                ShowDetail("telemetry");
+                SyncDetail();
                 Application.DoEvents();
                 using(var bitmap=new Bitmap(Width,Height)){DrawToBitmap(bitmap,new Rectangle(0,0,Width,Height));bitmap.Save(Path.Combine(dir,"telemetry-preview.png"),System.Drawing.Imaging.ImageFormat.Png);}
                 Close();
@@ -227,7 +236,7 @@ public partial class MainWindow : Form {
         };
         if(reminders!=null) Disposed+=delegate { reminders.Dispose(); };
         FormClosing+=delegate(object sender,FormClosingEventArgs a){
-            if(a.CloseReason==CloseReason.UserClosing && reminders!=null && reminders.KeepInTray && !busy && !maintenance.Busy && !startup.Busy) {
+            if(a.CloseReason==CloseReason.UserClosing && reminders!=null && reminders.KeepInTray && (!busy || readingSettings) && !SecondaryBusy) {
                 Hide(); a.Cancel=true; return;
             }
             a.Cancel=!CanCloseWindow(()=>MessageBox.Show(this,"Закрыть окно и прекратить ожидание? Системная операция может продолжаться. Проверьте результат перед повторным запуском.",
@@ -245,9 +254,9 @@ public partial class MainWindow : Form {
         Activate();
     }
     bool CanCloseWindow(Func<bool> confirmDetach) {
-        if(startup.Busy) return false;
-        if((busy && !waitingForWorker) || (maintenance.Busy && !maintenance.WaitingForWorker)) return false;
-        if(waitingForWorker || maintenance.WaitingForWorker) return confirmDetach();
+        if(startup!=null && startup.Busy) return false;
+        if((busy && !readingSettings && !waitingForWorker) || (maintenance!=null && maintenance.Busy && !maintenance.WaitingForWorker)) return false;
+        if(waitingForWorker || (maintenance!=null && maintenance.WaitingForWorker)) return confirmDetach();
         return true;
     }
     void ShowGuide() {
@@ -308,13 +317,15 @@ public partial class MainWindow : Form {
         if(value) { editor.Enabled=false;custom.Enabled=false; }
         else SyncDetail();
     }
-    async Task RefreshStates(bool preserve) {
+    async Task RefreshStates(bool preserve,Func<IDictionary<string,string>,Task<Dictionary<string,Status>>> read=null) {
         if(busy) return;
+        readingSettings=true;
         SetBusy(true);status.Text="Чтение реестра, служб, питания, задач и автозагрузки...";
         var old=new HashSet<string>(picked);
         var targets=new Dictionary<string,string>(values);
         try {
-            Dictionary<string,Status> found=await Task.Run(()=>engine.ProbeAll(targets));
+            var found=await (read==null ? Task.Run(()=>engine.ProbeAll(targets)) : read(targets));
+            if(IsDisposed || Disposing) return;
             if(!preserve) ForgetLevel();
             picked.Clear();
             foreach(var entry in found) {
@@ -322,19 +333,19 @@ public partial class MainWindow : Form {
                 if(entry.Value.Done || preserve && old.Contains(entry.Key) && entry.Value.Available && (!engine.Get(entry.Key).Experimental || experiments.Checked)) picked.Add(entry.Key);
             }
             Rebuild();
-            status.Text="Проверка завершена. Отмечены значения, которые уже совпадают с выбранной целью. Совпадение в реестре не доказывает фактическую поддержку функции драйвером или сборкой Windows. Новые изменения применяются только кнопкой.";
-        } catch(Exception ex){Report(ex.Message);}
-        finally{SetBusy(false);}
+            status.Text="Показаны настройки, доступные на этом компьютере. Галочками отмечены совпадающие значения и ваш выбор.";
+        } catch(Exception ex){if(!IsDisposed && !Disposing) Report(ex.Message);}
+        finally{readingSettings=false;if(!IsDisposed && !Disposing) SetBusy(false);}
     }
     bool VisibleOption(Option o) {
         Status s=states[o.Id];
+        if(!s.Available) return false;
         if(!String.IsNullOrWhiteSpace(search.Text) && searchText[o.Id].IndexOf(search.Text.Trim(),StringComparison.OrdinalIgnoreCase)<0)return false;
         switch(filter.SelectedIndex) {
             case 1:return picked.Contains(o.Id)&&s.Available&&!s.Done;
             case 2:return s.Available&&!s.Done;
             case 3:return s.Done;
-            case 4:return !s.Available;
-            case 5:return !o.Experimental;
+            case 4:return !o.Experimental;
             default:return true;
         }
     }
@@ -422,7 +433,7 @@ public partial class MainWindow : Form {
             SyncDetail();
             int pending=Pending().Length;
             applyButton.Enabled=pending>0;
-            count.Text="К применению: "+pending+"     ·     Совпадают: "+states.Count(x=>x.Value.Done)+"     ·     Недоступны: "+states.Count(x=>!x.Value.Available)+"     ·     Показано по фильтру: "+visible.Sum(group=>group.Count())+" из "+engine.Options.Length;
+            count.Text="К применению: "+pending+"     ·     Совпадают: "+states.Count(x=>x.Value.Done)+"     ·     Показано: "+visible.Sum(group=>group.Count())+" из "+states.Count(x=>x.Value.Available);
         } finally{updating=false;}
     }
     void CheckSetting(object sender,ItemCheckEventArgs e) {
@@ -444,7 +455,7 @@ public partial class MainWindow : Form {
         currentId=id;Option o=engine.Get(id);Status s=states[id];editing=true;
         try {
             detailTitle.Text=o.Title;
-            var choices=o.Choices.ToList();
+            var choices=o.Choices.Where(c=>engine.SupportedValue(o,c.Value)).ToList();
             if(o.Max>o.Min) choices.Add(new Choice{Value="@custom",Label="Своё числовое значение..."});
             Choice selected=choices.FirstOrDefault(x=>x.Value==values[id]);
             var numeric=choices.FirstOrDefault(x=>x.Value=="@custom");
@@ -530,7 +541,7 @@ public partial class MainWindow : Form {
     void ExportProfile() {
         try {
         using(var dialog=new SaveFileDialog{Filter="Конфигурация JSON|*.json",FileName="WindowsPerformance-config.json"})
-            if(dialog.ShowDialog(this)==DialogResult.OK){Util.Save(dialog.FileName,new Profile{Values=values.Select(x=>new Selection{Id=x.Key,Value=x.Value}).ToArray(),Checked=picked.ToArray()});Report("Конфигурация сохранена. Это выбранные цели, а не резервная копия исходных значений.");}
+            if(dialog.ShowDialog(this)==DialogResult.OK){Util.Save(dialog.FileName,new Profile{Values=values.Where(x=>states[x.Key].Available).Select(x=>new Selection{Id=x.Key,Value=x.Value}).ToArray(),Checked=picked.Where(id=>states[id].Available).ToArray()});Report("Конфигурация сохранена. Это выбранные цели, а не резервная копия исходных значений.");}
         }catch(Exception ex){Report(ex.Message);}
     }
     async Task ExportReport() {
@@ -586,6 +597,11 @@ public partial class MainWindow : Form {
                 var selected=new HashSet<string>(p.Checked??new string[0]);
                 foreach(Option o in engine.Options) {
                     states[o.Id]=found[o.Id];
+                    if(!engine.SupportedValue(o,loaded[o.Id])) {
+                        values[o.Id]=o.Default;
+                        states[o.Id]=engine.Probe(o,o.Default);
+                        selected.Remove(o.Id);
+                    }
                     if(states[o.Id].Done || states[o.Id].Available && selected.Contains(o.Id) && (!o.Experimental||experiments.Checked))picked.Add(o.Id);
                 }Rebuild();if(currentId!=null)ShowDetail(currentId);
                 Report("Конфиг загружен без применения. Экспериментальные изменения требуют отдельного разрешения. Проверьте предпросмотр.");

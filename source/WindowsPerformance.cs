@@ -29,6 +29,9 @@ namespace WindowsPerformance {
 public class Choice { public string Value, Label; public override string ToString() { return Label; } }
 public class Option {
     public string Id,Title,Tab,Group,Detail,Kind,Path,Name,Default,Risk,Source,Restart,AppliesTo;
+    public string Edition,Feature,AlternateName;
+    public int MinBuild,MaxBuild,MinEdge;
+    public bool Retired,RequiresBattery;
     public Choice[] Choices; public long Min,Max;
     public bool Experimental { get { return Risk=="Экспериментальная" || Risk=="Недокументированная"; } }
     public string Validate(string value) {
@@ -117,8 +120,29 @@ public interface ISystem : IRegistryReader {
 public static class Util {
     internal const int JsonByteLimit=4*1024*1024;
     public static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLength=JsonByteLimit, RecursionLimit=80 }; }
+    static FileStream OpenSnapshotFile(string path) {
+        return new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read | FileShare.Delete);
+    }
+    internal static FileStream OpenSnapshot(string path) {
+        try { return OpenSnapshotFile(path); }
+        catch(IOException ex) {
+            int code=ex.HResult & 0xffff;
+            if(code!=2 && code!=32 && code!=33) throw;
+        }
+        // During replacement the name may briefly be missing or held exclusively. Open between publications.
+        return WithPublicationLock(path, () => {
+            for(int attempt=0; ; attempt++) {
+                try { return OpenSnapshotFile(path); }
+                catch(IOException ex) {
+                    int code=ex.HResult & 0xffff;
+                    if((code!=32 && code!=33) || attempt==5) throw;
+                    Thread.Sleep(25 << attempt);
+                }
+            }
+        });
+    }
     public static T Load<T>(string path) {
-        using(var input=new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)) {
+        using(var input=OpenSnapshot(path)) {
             if(input.Length>JsonByteLimit) throw new InvalidDataException("Файл слишком большой.");
             using(var reader=new StreamReader(input,Encoding.UTF8,true)) return Json().Deserialize<T>(reader.ReadToEnd());
         }
@@ -142,18 +166,35 @@ public static class Util {
                 stream.Write(data,0,data.Length);
                 stream.Flush(true);
             }
-            // Readers may briefly hold the destination or its directory during a disk scan.
-            for(int attempt=0; ; attempt++) {
-                try {
-                    if(File.Exists(path)) File.Replace(temp,path,null); else File.Move(temp,path);
-                    break;
-                } catch(IOException ex) {
-                    int code=ex.HResult & 0xffff;
-                    if((code!=32 && code!=33) || attempt==5) throw;
-                    Thread.Sleep(25 << attempt);
-                }
-            }
+            WithPublicationLock(path, () => { PublishFile(temp,path); return true; });
         } finally { DeleteTemporary(temp); }
+    }
+    static T WithPublicationLock<T>(string path,Func<T> action) {
+        string name=@"Global\WindowsPerformance-Publish-"+Sid+"-"+Fingerprint(System.IO.Path.GetFullPath(path).ToUpperInvariant());
+        using(var mutex=new Mutex(false,name)) {
+            try {
+                if(!mutex.WaitOne(TimeSpan.FromSeconds(5))) throw new IOException("Файл всё ещё сохраняется: "+path);
+            } catch(AbandonedMutexException) { /* The previous writer exited. We own the mutex. */ }
+            try { return action(); }
+            finally { mutex.ReleaseMutex(); }
+        }
+    }
+    static void PublishFile(string temp,string path) {
+        // Other programs may briefly hold or create the destination between the check and the rename.
+        for(int attempt=0; ; attempt++) {
+            bool replacing=File.Exists(path);
+            try {
+                if(replacing) File.Replace(temp,path,null); else File.Move(temp,path);
+                return;
+            } catch(IOException ex) {
+                int code=ex.HResult & 0xffff;
+                bool destinationChanged=replacing ? code==2 && File.Exists(temp) : code==80 || code==183;
+                // ERROR_UNABLE_TO_REMOVE_REPLACED leaves both files in place.
+                bool busy=code==32 || code==33 || (replacing && code==1175);
+                if((!destinationChanged && !busy) || attempt==5) throw;
+                Thread.Sleep(25 << attempt);
+            }
+        }
     }
     public static void DeleteTemporary(string path) {
         try { File.Delete(path); }
@@ -181,6 +222,20 @@ public static class Util {
     }
     internal static string Fingerprint(object value) {
         using(var bytes=new MemoryStream(Encoding.UTF8.GetBytes(Json().Serialize(value)))) return Hash(bytes);
+    }
+    // A preview and its elevated worker may enumerate CLR members in different orders.
+    internal static string PreviewFingerprint(object value) {
+        return Fingerprint(OrderedJson(Json().DeserializeObject(Json().Serialize(value))));
+    }
+    static object OrderedJson(object value) {
+        var fields=value as IDictionary<string,object>;
+        if(fields!=null) {
+            var result=new SortedDictionary<string,object>(StringComparer.Ordinal);
+            foreach(var pair in fields) result.Add(pair.Key,OrderedJson(pair.Value));
+            return result;
+        }
+        var array=value as object[];
+        return array==null ? value : array.Select(OrderedJson).ToArray();
     }
     public static bool Equal(RegData a,RegData b) {
         if(a==null || b==null) return a==b;
@@ -275,7 +330,9 @@ public class WindowsRegistryReader : IRegistryReader, IRegistryValueVisitor {
         using(var key=root.OpenSubKey(sub,false)) return key==null?new string[0]:key.GetValueNames();
     }
 }
-public class RealSystem : WindowsRegistryReader, ISystem {
+public class RealSystem : WindowsRegistryReader, ISystem, INvidiaProfile {
+    RegData INvidiaProfile.ReadNvidia(string name) { return NvidiaProfile.Access(name,null); }
+    void INvidiaProfile.WriteNvidia(string name,RegData value) { NvidiaProfile.Access(name,value); }
     public RealSystem() : base(RegistryView.Registry64) { }
     public void WriteReg(string path,string name,RegData r) {
         RegistryHive hive; string sub=Sub(path,out hive);
@@ -362,6 +419,17 @@ public class RealSystem : WindowsRegistryReader, ISystem {
     [DllImport("kernel32.dll")] static extern IntPtr LocalFree(IntPtr memory);
     [DllImport("powrprof.dll")] static extern uint PowerReadACValueIndex(IntPtr root,ref Guid scheme,ref Guid sub,ref Guid setting,out uint value);
     [DllImport("powrprof.dll")] static extern uint PowerReadDCValueIndex(IntPtr root,ref Guid scheme,ref Guid sub,ref Guid setting,out uint value);
+    [DllImport("powrprof.dll")] static extern uint PowerReadPossibleValue(IntPtr root,ref Guid sub,ref Guid setting,
+        out uint type,uint index,out uint value,ref uint size);
+    internal static bool HasDriverPowerModes(Option option) {
+        var group=new Guid(option.Path);var setting=new Guid(option.Name);
+        foreach(Choice choice in option.Choices) {
+            uint index=UInt32.Parse(choice.Value,CultureInfo.InvariantCulture),size=4,type,value;
+            if(PowerReadPossibleValue(IntPtr.Zero,ref group,ref setting,out type,index,out value,ref size)!=0 ||
+                    type!=4 || size!=4 || value!=index) return false;
+        }
+        return true;
+    }
     public string ActivePower() {
         IntPtr p; uint error=PowerGetActiveScheme(IntPtr.Zero,out p);
         if(error!=0) throw new Win32Exception((int)error);
@@ -397,15 +465,34 @@ public class Engine {
     readonly Dictionary<string,Option> byId;
     public ISystem Sys; public string Store,CommonStartup;
     readonly SettingsBackupStore recovery;
+    readonly Func<SystemCapabilities> detect;
+    Lazy<SystemCapabilities> capabilities;
     public string Backups { get { return recovery.Root; } }
     public string LegacyBackups { get { return recovery.Legacy; } }
-    public Engine(ISystem system,string store,Option[] options) {
+    public Engine(ISystem system,string store,Option[] options) : this(system,store,options,
+        system is RealSystem ? (Func<SystemCapabilities>)SystemCapabilities.Detect : null) { }
+    internal Engine(ISystem system,string store,Option[] options,Func<SystemCapabilities> detect) {
         Sys=system; Store=store; Options=options;
+        this.detect=detect;
+        RefreshCapabilities();
         recovery=new SettingsBackupStore(store, system is RealSystem);
         byId=options.ToDictionary(o=>o.Id,StringComparer.Ordinal);
         CommonStartup=Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup);
     }
     public static bool IsPower(Option o) { return o.Kind=="Power" || o.Kind=="PowerDC"; }
+    RegData ReadValue(Option o) {
+        return o.Kind=="NvidiaDword" ? ((INvidiaProfile)Sys).ReadNvidia(o.Name) : Sys.ReadReg(o.Path,o.Name);
+    }
+    void WriteValue(Option o,RegData value) {
+        if(o.Kind=="NvidiaDword") ((INvidiaProfile)Sys).WriteNvidia(o.Name,value);
+        else Sys.WriteReg(o.Path,o.Name,value);
+    }
+    void RefreshCapabilities() {
+        if(detect!=null) capabilities=new Lazy<SystemCapabilities>(detect);
+    }
+    internal bool SupportedValue(Option option,string value) {
+        return option.Id!="telemetry" || value!="0" || capabilities==null || capabilities.Value.Enterprise;
+    }
     public Option Get(string id) {
         Option option;
         if(id==null || !byId.TryGetValue(id,out option)) throw new InvalidDataException("Неизвестная опция: "+id);
@@ -422,15 +509,19 @@ public class Engine {
         return result;
     }
     public InventoryReport Inventory(IDictionary<string,string> values,ISet<string> selected) {
-        var scheme=new Lazy<string>(Sys.ActivePower);
-        return new InventoryReport { CreatedUtc=DateTime.UtcNow.ToString("o"),Settings=Options.Select(o=>{
-            string value=o.Validate(values[o.Id]);
-            return new InventoryItem {Id=o.Id,Title=o.Title,Tab=o.Tab,Group=o.Group,Target=value,TargetLabel=o.ValueLabel(value),Risk=o.Risk,Restart=o.Restart,AppliesTo=o.AppliesTo,Selected=selected.Contains(o.Id),State=Probe(o,value,scheme,null)};
+        var targets=Options.ToDictionary(o=>o.Id,o=>o.Validate(values[o.Id]));
+        var states=ProbeAll(targets);
+        return new InventoryReport { CreatedUtc=DateTime.UtcNow.ToString("o"),Settings=Options.Where(o=>states[o.Id].Available).Select(o=>{
+            string value=targets[o.Id];
+            return new InventoryItem {Id=o.Id,Title=o.Title,Tab=o.Tab,Group=o.Group,Target=value,TargetLabel=o.ValueLabel(value),Risk=o.Risk,Restart=o.Restart,AppliesTo=o.AppliesTo,Selected=selected.Contains(o.Id),State=states[o.Id]};
         }).ToArray() };
     }
     public Dictionary<string,Status> ProbeAll(IDictionary<string,string> values) {
+        RefreshCapabilities();
         var scheme=new Lazy<string>(Sys.ActivePower);
-        return Options.ToDictionary(o=>o.Id,o=>Probe(o,values[o.Id],scheme,null));
+        var driver=Sys is RealSystem ? new Lazy<NvidiaProfile>(()=>new NvidiaProfile()) : null;
+        try { return Options.ToDictionary(o=>o.Id,o=>Probe(o,values[o.Id],scheme,null,driver)); }
+        finally { if(driver!=null && driver.IsValueCreated) driver.Value.Dispose(); }
     }
     public static string InventoryText(InventoryReport report) {
         var text=new StringBuilder("Windows Performance "+report.Version+" — отчёт о настройках\r\nUTC: "+report.CreatedUtc+"\r\nОтчёт содержит результат чтения; настройки не применялись при экспорте.\r\nСовпадение записи не доказывает поддержку функции.\r\n");
@@ -442,19 +533,30 @@ public class Engine {
         } return text.ToString();
     }
     public BackupInfo[] History() { return recovery.History(); }
-    public string Shortcut(Option o) { return System.IO.Path.Combine(CommonStartup,o.Name); }
+    public string Shortcut(Option o) {
+        string local=System.IO.Path.Combine(CommonStartup,o.Name);
+        if(o.AlternateName==null || File.Exists(local)) return local;
+        string alternate=System.IO.Path.Combine(CommonStartup,o.AlternateName);
+        return File.Exists(alternate)?alternate:local;
+    }
+    string RecordedShortcut(Operation op) { return System.IO.Path.Combine(CommonStartup,op.Name); }
     public static bool ServiceMatches(ServiceData s,string value) {
         return s.Exists && s.Start==Int32.Parse(value=="2d"?"2":value) && (value!="4" || !s.Running) && (value!="2" || !s.Delayed.Exists || s.Delayed.Number==0) && (value!="2d" || s.Delayed.Exists && s.Delayed.Number==1);
     }
     public Status Probe(Option o,string value) {
         return Probe(o,value,new Lazy<string>(Sys.ActivePower),null);
     }
-    Status Probe(Option o,string value,Lazy<string> scheme,Operation snapshot) {
+    Status Probe(Option o,string value,Lazy<string> scheme,Operation snapshot,Lazy<NvidiaProfile> driver=null) {
         try {
             value=o.Validate(value);
-            if(o.Kind=="DWord" || o.Kind=="String") {
-                RegData r=Sys.ReadReg(o.Path,o.Name);
+            if(capabilities!=null && !capabilities.Value.Supports(o))
+                return new Status {Available=false,Text="Настройка не поддерживается на этом компьютере"};
+            if(!SupportedValue(o,value)) return new Status {Available=false,Text="Значение не поддерживается этой редакцией Windows"};
+            if(o.Kind=="DWord" || o.Kind=="String" || o.Kind=="NvidiaDword") {
+                RegData r=o.Kind=="NvidiaDword" && driver!=null ? driver.Value.AccessSetting(o.Name,null) : ReadValue(o);
                 if(snapshot!=null) snapshot.Before=r;
+                if(o.Kind=="NvidiaDword") return new Status {Done=Util.Equal(r,Util.Desired(o,value)),
+                    Text=(r.Exists?"Сейчас: ":"По умолчанию: ")+o.ValueLabel(r.Number.ToString(CultureInfo.InvariantCulture)),Raw=o.Path+" · "+o.Name};
                 return new Status {Done=Util.Equal(r,Util.Desired(o,value)),Text=r.Exists?"Сейчас: "+r.Display():"Параметр явно не задан",Raw=o.Path+" : "+o.Name+" ["+(r.Kind??"нет значения")+"]"};
             }
             if(o.Kind=="Service") {
@@ -470,14 +572,20 @@ public class Engine {
                 return new Status {Available=t.Exists,Done=t.Exists && t.Enabled==(value=="1"),Text=!t.Exists?"Задача отсутствует":t.Enabled?"Запуски разрешены":"Запуски запрещены",Raw=o.Path};
             }
             if(IsPower(o)) {
+                if(o.Feature!=null && Sys is RealSystem && !RealSystem.HasDriverPowerModes(o))
+                    return new Status {Available=false,Text="Драйвер не предоставил эти режимы питания"};
                 bool dc=o.Kind=="PowerDC"; uint n=Sys.ReadPower(scheme.Value,o.Path,o.Name,dc);
                 if(snapshot!=null) snapshot.PowerValue=n;
                 return new Status {Done=n==UInt32.Parse(value,CultureInfo.InvariantCulture),Text=(dc?"От батареи: ":"От сети: ")+n.ToString(CultureInfo.InvariantCulture),Raw=(dc?"DC; ":"AC; ")+o.Path+" / "+o.Name};
             }
             if(o.Kind=="Shortcut") {
-                bool present=File.Exists(Shortcut(o));
-                if(present && snapshot!=null) snapshot.Hash=Util.Hash(Shortcut(o));
-                return new Status {Done=!present,Text=present?"Ярлык есть в общей автозагрузке":"Этого ярлыка в автозагрузке нет",Raw=Shortcut(o)};
+                string shortcut=Shortcut(o);
+                bool present=File.Exists(shortcut);
+                if(present && snapshot!=null) {
+                    snapshot.Name=System.IO.Path.GetFileName(shortcut);
+                    snapshot.Hash=Util.Hash(shortcut);
+                }
+                return new Status {Available=present,Text=present?"Ярлык есть в общей автозагрузке":"Этого ярлыка в автозагрузке нет",Raw=shortcut};
             }
             throw new InvalidDataException("Неизвестный тип настройки.");
         } catch(Exception ex) { return new Status {Available=false,Text="Не удалось проверить: "+ex.Message}; }
@@ -490,10 +598,8 @@ public class Engine {
         foreach(Selection s in selected) {
             Option o=Get(s.Id); o.Validate(s.Value);
             if(o.Experimental && !allowExperimental) throw new InvalidDataException("Не разрешён экспериментальный режим: "+o.Title);
-            if(o.Id=="telemetry" && s.Value=="0" && Sys is RealSystem) {
-                string edition=Sys.ReadReg(@"HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion","EditionID").Display();
-                if(edition.IndexOf("Enterprise",StringComparison.OrdinalIgnoreCase)<0 && edition.IndexOf("Education",StringComparison.OrdinalIgnoreCase)<0 && edition.IndexOf("Server",StringComparison.OrdinalIgnoreCase)<0) throw new InvalidDataException("Нулевой уровень диагностики не поддерживается данной редакцией. Выберите обязательные данные.");
-            }
+            if(capabilities!=null && (!capabilities.Value.Supports(o) || !SupportedValue(o,s.Value)))
+                throw new InvalidDataException("Настройка недоступна на этом компьютере: "+o.Title);
         }
         foreach(bool dc in new[]{false,true}) {
             string range=ProcessorBounds(selected,scheme,dc,powerValues);
@@ -516,6 +622,7 @@ public class Engine {
         return (dc?"CPU от батареи":"CPU от сети")+" после применения: "+lower+"–"+upper+" %.";
     }
     public SettingsPlan Prepare(Selection[] selected,bool allowExperimental) {
+        RefreshCapabilities();
         var plan=new SettingsPlan();
         var power=new List<Selection>();
         var fingerprints=new List<string>();
@@ -532,7 +639,7 @@ public class Engine {
             Status status=Probe(o,s.Value,scheme,op);
             if(!status.Available) throw new IOException(o.Title+": "+status.Text);
             // The text, fingerprint and operation all describe the same read.
-            fingerprints.Add(Util.Fingerprint(new { Snapshot=op, status.Done, PowerValue=IsPower(o)?status.Text:null, Scheme=IsPower(o)?scheme.Value:null }));
+            fingerprints.Add(Util.PreviewFingerprint(new { Snapshot=op, status.Done, PowerValue=IsPower(o)?status.Text:null, Scheme=IsPower(o)?scheme.Value:null }));
             if(IsPower(o)) plan.PowerValues[o]=op.PowerValue;
             plan.Rows.Add(new SettingPreview {Title=o.Title,Risk=o.Risk,Current=status.Text,Target=o.ValueLabel(s.Value),Path=status.Raw,
                 Effect=status.Done?"Пропустить":"Сохранить исходное значение и применить"});
@@ -562,9 +669,11 @@ public class Engine {
             if(!Guid.TryParse(op.Previous,out before)||!Guid.TryParse(op.Created,out created)||before==created||op.Changes==null||op.Changes.Length==0) throw new InvalidDataException("Некорректная схема питания.");
             foreach(Selection s in op.Changes) { Option p=Get(s.Id); if(!IsPower(p)) throw new InvalidDataException("Недопустимая настройка питания."); p.Validate(s.Value); }
         } else {
-            if(op.Path!=o.Path || op.Name!=o.Name || op.Changes==null || op.Changes.Length!=1 || op.Changes[0].Id!=o.Id) throw new InvalidDataException("Путь или опция не совпадают с встроенным каталогом.");
+            bool matchesName=op.Name==o.Name || op.Type=="Shortcut" && o.AlternateName!=null && op.Name==o.AlternateName;
+            if(op.Path!=o.Path || !matchesName || op.Changes==null || op.Changes.Length!=1 || op.Changes[0].Id!=o.Id) throw new InvalidDataException("Путь или опция не совпадают с встроенным каталогом.");
             o.Validate(op.Changes[0].Value);
             if((op.Type=="DWord"||op.Type=="String") && (op.Before==null || op.Before.Exists && !new[]{"DWord","QWord","Binary","String","ExpandString","MultiString"}.Contains(op.Before.Kind))) throw new InvalidDataException("Повреждён снимок реестра.");
+            if(op.Type=="NvidiaDword" && (op.Before==null || op.Before.Exists && (op.Before.Kind!="DWord" || op.Before.Number<0 || op.Before.Number>UInt32.MaxValue))) throw new InvalidDataException("Повреждён снимок профиля NVIDIA.");
             if(op.Type=="Service" && (op.ServiceBefore==null || !op.ServiceBefore.Exists || op.ServiceBefore.Delayed==null || !new[]{2,3,4}.Contains(op.ServiceBefore.Start))) throw new InvalidDataException("Повреждён снимок службы.");
             if(op.Type=="Shortcut" && (op.Hash==null || !System.Text.RegularExpressions.Regex.IsMatch(op.Hash,"^[A-Fa-f0-9]{64}$"))) throw new InvalidDataException("Повреждён снимок ярлыка.");
         }
@@ -572,13 +681,13 @@ public class Engine {
     void RequireBaseline(Operation op,SettingsPlan plan) {
         bool matches;
         switch(op.Type) {
-            case "DWord": case "String": matches=Util.Equal(Sys.ReadReg(op.Path,op.Name),op.Before);break;
+            case "DWord": case "String": case "NvidiaDword": matches=Util.Equal(ReadValue(Get(op.Id)),op.Before);break;
             case "Service":
                 ServiceData service=Sys.ReadService(op.Path), old=op.ServiceBefore;
                 matches=service.Exists && service.Start==old.Start && service.Running==old.Running && Util.Equal(service.Delayed,old.Delayed);break;
             case "Task":
                 TaskData task=Sys.ReadTask(op.Path);matches=task.Exists && task.Enabled==op.EnabledBefore;break;
-            case "Shortcut": matches=String.Equals(Util.Hash(Shortcut(Get(op.Id))),op.Hash,StringComparison.OrdinalIgnoreCase);break;
+            case "Shortcut": matches=String.Equals(Util.Hash(RecordedShortcut(op)),op.Hash,StringComparison.OrdinalIgnoreCase);break;
             case "Power":
                 matches=String.Equals(Sys.ActivePower(),op.Previous,StringComparison.OrdinalIgnoreCase) &&
                     plan.PowerValues.All(v=>Sys.ReadPower(op.Previous,v.Key.Path,v.Key.Name,v.Key.Kind=="PowerDC")==v.Value);break;
@@ -589,7 +698,7 @@ public class Engine {
     void Execute(Operation op,Journal journal,string path,SettingsPlan plan) {
         Option o=Get(op.Id); string value=op.Changes[0].Value;
         switch(op.Type) {
-            case "DWord": case "String": Sys.WriteReg(o.Path,o.Name,Util.Desired(o,value)); break;
+            case "DWord": case "String": case "NvidiaDword": WriteValue(o,Util.Desired(o,value)); break;
             case "Service":
                 Sys.SetServiceStart(o.Path,Int32.Parse(value=="2d"?"2":value),value=="2d");
                 if(value=="4" && op.ServiceBefore.Running) {
@@ -605,8 +714,10 @@ public class Engine {
                 break;
             case "Task": Sys.SetTask(o.Path,value=="1"); break;
             case "Shortcut":
-                CleanupFiles.CopyShortcut(Shortcut(o),System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path),o.Id+".lnk"),op.Hash,true);
-                break;
+                string shortcut=RecordedShortcut(op);
+                CleanupFiles.CopyShortcut(shortcut,System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path),o.Id+".lnk"),op.Hash,true);
+                if(File.Exists(shortcut)) throw new IOException("Ярлык остался в автозагрузке.");
+                return;
             case "Power":
                 Sys.ClonePower(op.Previous,op.Created);
                 foreach(Selection s in op.Changes) { Option p=Get(s.Id); Sys.SetPower(op.Created,p.Path,p.Name,UInt32.Parse(s.Value,CultureInfo.InvariantCulture),p.Kind=="PowerDC"); }
@@ -644,12 +755,13 @@ public class Engine {
     void Undo(Journal journal,Operation op,string path) {
         ValidateOp(op); Option o=Get(op.Id);
         switch(op.Type) {
-            case "DWord": case "String":
-                RegData current=Sys.ReadReg(o.Path,o.Name);
+            case "DWord": case "String": case "NvidiaDword":
+                RegData current=ReadValue(o);
                 if(Util.Equal(current,op.Before)) break;
                 if(!Util.Equal(current,Util.Desired(o,op.Changes[0].Value)))
                     throw new IOException("Значение изменилось после применения. Текущее значение сохранено.");
-                Sys.WriteReg(o.Path,o.Name,op.Before);
+                WriteValue(o,op.Before);
+                if(op.Type=="NvidiaDword" && !Util.Equal(ReadValue(o),op.Before)) throw new IOException("Не удалось восстановить параметр NVIDIA.");
                 break;
             case "Task":
                 TaskData task=Sys.ReadTask(o.Path);
@@ -658,7 +770,7 @@ public class Engine {
                 break;
             case "Service": RestoreService(journal,op,path);break;
             case "Shortcut":
-                string saved=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path),o.Id+".lnk"),target=Shortcut(o);
+                string saved=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path),o.Id+".lnk"),target=RecordedShortcut(op);
                 if(File.Exists(target)) { if(Util.Hash(target)!=op.Hash) throw new IOException("Другой ярлык уже существует. Перезапись отменена."); }
                 else CleanupFiles.CopyShortcut(saved,target,op.Hash,false);
                 break;
@@ -690,8 +802,10 @@ public class Engine {
     string LatestInStore() {
         foreach(string file in SettingsBackupStore.Journals(Backups)) {
             Util.Under(file,Backups);
-            if(!File.Exists(file)) continue;
-            Journal j=Util.Load<Journal>(file);
+            Journal j;
+            try { j=Util.Load<Journal>(file); }
+            catch(FileNotFoundException) { continue; }
+            catch(DirectoryNotFoundException) { continue; }
             if(j.Status!="Restored" && j.Operations.Any(x=>x.State!="Restored")) return file;
         } return null;
     }
@@ -739,13 +853,16 @@ public class Engine {
         return plan;
     }
     SettingsPlan DescribeRestore(Journal journal) {
-        var plan=new SettingsPlan {Digest=Util.Fingerprint(journal)};
+        var plan=new SettingsPlan {Digest=Util.PreviewFingerprint(journal)};
         plan.Summary="Восстановление по снимку "+journal.CreatedUtc+". Изменённые извне значения могут потребовать разрешения конфликта.";
         foreach(Operation op in journal.Operations.AsEnumerable().Reverse().Where(journal.NeedsUndo)) {
             foreach(Selection change in op.Changes) {
                 Option o=Get(change.Id);
                 string target,action;
                 switch(op.Type) {
+                    case "NvidiaDword":
+                        target=op.Before.Exists?o.ValueLabel(op.Before.Display()):"По умолчанию в драйвере";
+                        action="Восстановить параметр профиля NVIDIA";break;
                     case "DWord":case "String":
                         target=op.Before.Exists ? op.Before.Display()+" ("+op.Before.Kind+")" : "Значение отсутствует";
                         action=op.Before.Exists ? "Вернуть исходное значение" : "Удалить добавленный параметр";break;
@@ -754,7 +871,7 @@ public class Engine {
                         string start=old.Start==2 && old.Delayed.Exists && old.Delayed.Number==1 ? "2d" : old.Start.ToString(CultureInfo.InvariantCulture);
                         target=o.ValueLabel(start);action=RestoresRunning(journal,op) ? "Вернуть тип запуска и запустить ранее остановленную службу" : "Вернуть тип запуска";break;
                     case "Task": target=op.EnabledBefore ? "Разрешены" : "Запрещены";action="Вернуть разрешение запусков";break;
-                    case "Shortcut":target=Shortcut(o);action="Восстановить ярлык";break;
+                    case "Shortcut":target=RecordedShortcut(op);action="Восстановить ярлык";break;
                     case "Power":target="Исходная схема "+op.Previous;
                         action="Удалить копию "+op.Created+". Если она активна, сначала вернуть исходную схему.";break;
                     default:throw new InvalidDataException("Неизвестный тип операции.");
@@ -786,7 +903,7 @@ public class Engine {
     string RestoreInStore(string path,string digest) {
         if(!String.Equals(System.IO.Path.GetFullPath(path),LatestInStore(),StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Восстанавливайте от новой резервной копии к старым.");
         Journal j=ReadRestoreJournal(path);
-        if(Util.Fingerprint(j)!=digest) throw new IOException("Журнал изменился после предпросмотра отката. Проверьте список ещё раз.");
+        if(Util.PreviewFingerprint(j)!=digest) throw new IOException("Журнал изменился после предпросмотра отката. Проверьте список ещё раз.");
         recovery.CheckOtherUsers(path,j);
         UndoJournal(j,path);
         return "Исходные значения последнего применения восстановлены. Для полного вступления в силу может требоваться перезагрузка.";
