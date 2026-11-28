@@ -477,7 +477,8 @@ public sealed class RegistryCleanupJournal {
 sealed partial class RegistryCleanup {
     public const string Startup = "Startup", TypedPaths = "TypedPaths";
     public const int MaxEntries = 300;
-    static readonly Regex StartupExe = new Regex(@"\A(?:""(?<exe>[a-zA-Z]:\\[^""]+\.exe)""(?:\s|\z)|(?<exe>[a-zA-Z]:\\[^\s""]+\.exe)\z)",
+    const string StartupRoot=@"(?:[a-z]:|%(?<folder>LOCALAPPDATA|APPDATA|USERPROFILE)%)\\";
+    static readonly Regex StartupExe=new Regex(@"\A(?:""(?<exe>"+StartupRoot+@"[^""]+\.exe)""(?:\s|\z)|(?<exe>"+StartupRoot+@"[^\s""]+\.exe)\z)",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     readonly ISystem system;
     readonly Func<string[]> programFolders;
@@ -489,10 +490,27 @@ sealed partial class RegistryCleanup {
         Backups = Path.Combine(store, "RegistryCleanup");
     }
 
-    internal static bool MissingExecutable(string command) {
-        var match = StartupExe.Match(command);
-        if (!match.Success) return false;
-        return MissingPath(match.Groups["exe"].Value);
+    internal static bool MissingExecutable(string command,bool expandFolders=false) {
+        var match=StartupExe.Match(command);
+        if(!match.Success) return false;
+        string path=match.Groups["exe"].Value;
+        var variable=match.Groups["folder"];
+        if(variable.Success) {
+            if(!expandFolders) return false;
+            string name=variable.Value.ToUpperInvariant();
+            var knownFolder=name=="LOCALAPPDATA" ? Environment.SpecialFolder.LocalApplicationData :
+                name=="APPDATA" ? Environment.SpecialFolder.ApplicationData : Environment.SpecialFolder.UserProfile;
+            string folder=Environment.GetFolderPath(knownFolder,Environment.SpecialFolderOption.DoNotVerify);
+            if(String.IsNullOrEmpty(folder) || !String.Equals(folder,Environment.GetEnvironmentVariable(name),StringComparison.OrdinalIgnoreCase) ||
+                (command[0]!='"' && folder.Any(Char.IsWhiteSpace))) return false;
+            path=folder+path.Substring(variable.Length+2);
+        }
+        return MissingApplication(path);
+    }
+
+    static bool MissingApplication(string path) {
+        string windows=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        return windows.Length>0 && !path.StartsWith(windows.TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase) && MissingPath(path);
     }
 
     internal static bool MissingPath(string exe) {
@@ -501,9 +519,9 @@ sealed partial class RegistryCleanup {
             string root = Path.GetPathRoot(exe);
             if (new DriveInfo(root).DriveType != DriveType.Fixed || !Directory.Exists(root)) return false;
             var parts = exe.Substring(root.Length).Split('\\');
+            if(!parts.All(CachePathPart)) return false;
             string path = root;
             foreach (string part in parts) {
-                if (part.Length == 0 || part.EndsWith(".", StringComparison.Ordinal) || part.EndsWith(" ", StringComparison.Ordinal)) return false;
                 path = Path.Combine(path, part);
                 try {
                     if ((File.GetAttributes(path) & (FileAttributes.ReparsePoint | FileAttributes.Offline)) != 0) return false;
@@ -515,7 +533,7 @@ sealed partial class RegistryCleanup {
     }
 
     public RegistryCandidate[] Scan(string[] categories) {
-        return Find(categories,new MaintenanceResult(),CancellationToken.None).Where(r=>r.Cleanup!=null).Select(r=>r.Cleanup).ToArray();
+        return Find(categories,new MaintenanceResult(),CancellationToken.None);
     }
 
     static void Validate(RegistryCandidate[] entries) {
@@ -527,7 +545,7 @@ sealed partial class RegistryCleanup {
 
     bool CheckForRemoval(RegistryCandidate item,string key,MaintenanceResult result) {
         try {
-            if(Util.Equal(system.ReadReg(key,ValueName(item)),item.Before) && EligibleTarget(item)) return true;
+            if(system.CanRemoveRegistryValue(key) && Util.Equal(system.ReadReg(key,ValueName(item)),item.Before) && EligibleTarget(item)) return true;
             result.Skip(item.Name,new IOException("Запись или её цель изменились после поиска."));
         } catch(Exception ex) {
             if(!CleanupFiles.ItemError(ex)) throw;

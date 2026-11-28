@@ -104,6 +104,7 @@ public interface IRegistryReader {
     string[] RegistrySubkeys(string path);
 }
 public interface ISystem : IRegistryReader {
+    bool CanRemoveRegistryValue(string path);
     void WriteReg(string path,string name,RegData value);
     ServiceData ReadService(string name);
     void SetServiceStart(string name,int start,bool? delayed);
@@ -334,6 +335,11 @@ public class RealSystem : WindowsRegistryReader, ISystem, INvidiaProfile {
     RegData INvidiaProfile.ReadNvidia(string name) { return NvidiaProfile.Access(name,null); }
     void INvidiaProfile.WriteNvidia(string name,RegData value) { NvidiaProfile.Access(name,value); }
     public RealSystem() : base(RegistryView.Registry64) { }
+    public bool CanRemoveRegistryValue(string path) {
+        RegistryHive hive; string sub=Sub(path,out hive);
+        using(var root=RegistryKey.OpenBaseKey(hive,RegistryView.Registry64))
+        using(var key=root.OpenSubKey(sub,true)) return key!=null;
+    }
     public void WriteReg(string path,string name,RegData r) {
         RegistryHive hive; string sub=Sub(path,out hive);
         using(var root=RegistryKey.OpenBaseKey(hive,RegistryView.Registry64)) {

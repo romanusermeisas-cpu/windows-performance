@@ -12,8 +12,7 @@ sealed partial class RegistryCleanup {
     const string Current=@"HKCU:\Software\Microsoft\Windows\CurrentVersion\";
     internal sealed class Rule {
         internal readonly string Id,Title,Path,Reason;
-        internal bool CanClean { get {return Reason!=null || Id==MuiCache || Id==MenuOrder;} }
-        internal Rule(string id,string title,string path,string reason=null) { Id=id; Title=title; Path=path; Reason=reason; }
+        internal Rule(string id,string title,string path,string reason) { Id=id; Title=title; Path=path; Reason=reason; }
     }
     internal static readonly Rule[] Rules={
         new Rule(Startup,"Автозагрузка",Current+"Run","Локальный EXE отсутствует"),
@@ -21,19 +20,8 @@ sealed partial class RegistryCleanup {
         new Rule(RemoteDesktop,"История подключений RDP",@"HKCU:\Software\Microsoft\Terminal Server Client\Default","Забыть адрес подключения"),
         new Rule(Compatibility,"Режимы совместимости",@"HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers","EXE с настройкой совместимости отсутствует"),
         new Rule(AppPaths,"Пути запуска приложений",Current+"App Paths","Зарегистрированный EXE отсутствует"),
-        new Rule("SharedDlls","Отсутствующие общие DLL",RegistryDiagnostics.Shared),
-        new Rule("Extensions","Неиспользуемые расширения файлов",RegistryDiagnostics.MachineClasses),
-        new Rule("ComClasses","Ошибки ActiveX и Class",RegistryDiagnostics.MachineClasses+@"\CLSID"),
-        new Rule("TypeLibraries","Библиотеки типов",RegistryDiagnostics.MachineClasses+@"\TypeLib"),
-        new Rule("Applications","Приложения",RegistryDiagnostics.MachineClasses+@"\Applications"),
-        new Rule("Fonts","Шрифты",RegistryDiagnostics.Fonts),
-        new Rule("Help","Файлы справки",RegistryDiagnostics.Help),
-        new Rule("Installer","Установщик",RegistryDiagnostics.Installer),
-        new Rule("Obsolete","Устаревшие приложения",RegistryDiagnostics.Uninstall),
-        new Rule(MenuOrder,"Упорядочивание меню Пуск",RegistryDiagnostics.Menu),
-        new Rule(MuiCache,"Кэш MUI",RegistryDiagnostics.Mui),
-        new Rule("Sounds","Звуковые события",RegistryDiagnostics.Sounds),
-        new Rule("Services","Службы Windows",RegistryDiagnostics.Services)
+        new Rule(MenuOrder,"Порядок папок меню «Пуск»",Current+@"Explorer\MenuOrder\Start Menu\Programs","Папка отсутствует в личном и общем меню «Пуск»"),
+        new Rule(MuiCache,"Кэш названий приложений (MUI)",@"HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache","EXE из кэша названий приложений отсутствует")
     };
     internal static Rule Definition(string category) {
         var rule=Rules.FirstOrDefault(r=>r.Id==category);
@@ -72,7 +60,10 @@ sealed partial class RegistryCleanup {
         if(item.Name.Length==0) return false;
         if(item.Category==Compatibility) return item.Before.Kind=="String" && AbsoluteExe(item.Name);
         if(item.Name.Length>256) return false;
-        if(item.Category==Startup) return (item.Before.Kind=="String" || item.Before.Kind=="ExpandString") && StartupExe.IsMatch(item.Before.Text);
+        if(item.Category==Startup) {
+            var match=StartupExe.Match(item.Before.Text);
+            return match.Success && (item.Before.Kind=="ExpandString" || (item.Before.Kind=="String" && !match.Groups["folder"].Success));
+        }
         if(item.Before.Kind!="String") return false;
         if(item.Category==TypedPaths) return Regex.IsMatch(item.Name,@"\Aurl[1-9][0-9]*\z",RegexOptions.IgnoreCase);
         return item.Category==RemoteDesktop && Regex.IsMatch(item.Name,@"\AMRU[0-9]+\z",RegexOptions.IgnoreCase);
@@ -114,10 +105,7 @@ sealed partial class RegistryCleanup {
     bool CacheTargetMissing(RegistryCandidate item) {
         if(item.Category==MuiCache) {
             string exe=MuiExecutable(item.Name);
-            string windows=Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-            // A path inside Windows can refer to a different binary for a 32-bit caller.
-            return exe!=null && windows.Length>0 && !exe.StartsWith(windows.TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase)
-                && MissingPath(exe);
+            return exe!=null && MissingApplication(exe);
         }
         if(item.Category!=MenuOrder) return false;
         string key=Key(item);
@@ -125,57 +113,95 @@ sealed partial class RegistryCleanup {
         return roots.Length==2 && roots.All(folder=>Directory.Exists(folder) && MissingPath(Path.Combine(folder,item.Name))) &&
             system.RegistrySubkeys(key).Length==0 && system.RegistryNames(key).SequenceEqual(new[]{"Order"},StringComparer.OrdinalIgnoreCase);
     }
-    bool CanCleanCache(RegistryCandidate item) {
-        return Supported(item) && CacheTargetMissing(item);
-    }
-    internal RegistryFinding[] Find(string[] categories,MaintenanceResult warnings,CancellationToken token,IProgress<string> progress=null) {
-        var findings=new List<RegistryFinding>();
-        var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        Action<RegistryFinding> add=row=>{
-            if(seen.Add(row.Location+"\0"+row.Name)) findings.Add(row);
-        };
-        var diagnostics=new RegistryDiagnostics(system,warnings,token,add,canCleanCache:CanCleanCache);
-        var wow=system is RealSystem && Environment.Is64BitOperatingSystem
-            ? new RegistryDiagnostics(new WindowsRegistryReader(Microsoft.Win32.RegistryView.Registry32),warnings,token,add,true) : null;
+    internal RegistryCandidate[] Find(string[] categories,MaintenanceResult warnings,CancellationToken token,IProgress<string> progress=null) {
+        var findings=new List<RegistryCandidate>();
+        var writable=new Dictionary<string,bool>(StringComparer.OrdinalIgnoreCase);
         foreach(string category in categories.Distinct(StringComparer.OrdinalIgnoreCase)) {
             token.ThrowIfCancellationRequested();
             var rule=Definition(category);
             if(progress!=null) progress.Report(rule.Title);
-            // Cache findings carry their snapshot from the diagnostic walk of the exact value.
-            if(rule.Reason!=null) {
-                foreach(var item in CleanupCandidates(rule,warnings,token)) add(RegistryFinding.ForCleanup(item));
+            foreach(string name in CandidateNames(rule,warnings,token).Distinct(StringComparer.OrdinalIgnoreCase)) {
+                token.ThrowIfCancellationRequested();
+                if(rule.Id==AppPaths && !Leaf(name)) continue;
+                if(rule.Id==MuiCache && MuiExecutable(name)==null) continue;
+                var item=new RegistryCandidate {Category=rule.Id,Name=name};
+                string key=Key(item);
+                try {
+                    item.Before=system.ReadReg(key,ValueName(item));
+                    if(!Supported(item) || !EligibleTarget(item)) continue;
+                    bool permitted;
+                    if(!writable.TryGetValue(key,out permitted)) {
+                        writable[key]=false;
+                        permitted=system.CanRemoveRegistryValue(key);
+                        writable[key]=permitted;
+                    }
+                    if(permitted) findings.Add(item);
+                } catch(Exception ex) {
+                    if(!CleanupFiles.ItemError(ex)) throw;
+                    warnings.Skip(key+" · "+name,ex);
+                }
             }
-            diagnostics.Scan(rule.Id,rule.Id==MenuOrder ? programFolders() : null);
-            if(wow!=null) wow.Scan(rule.Id);
         }
         token.ThrowIfCancellationRequested();
         return findings.ToArray();
     }
 
-    IEnumerable<RegistryCandidate> CleanupCandidates(Rule rule,MaintenanceResult warnings,CancellationToken token) {
-        string[] names;
-        try {names=rule.Id==AppPaths ? system.RegistrySubkeys(rule.Path) : system.RegistryNames(rule.Path);}
-        catch(Exception ex) {if(!CleanupFiles.ItemError(ex)) throw;warnings.Skip(rule.Path,ex);names=new string[0];}
-        foreach(string name in names) {
-            token.ThrowIfCancellationRequested();
-            if(rule.Id==AppPaths && !Leaf(name)) continue;
-            var item=new RegistryCandidate {Category=rule.Id,Name=name};
-            string key=Key(item);
-            try {
-                item.Before=system.ReadReg(key,ValueName(item));
-                if(!Supported(item) || !EligibleTarget(item)) continue;
-            } catch(Exception ex) {if(!CleanupFiles.ItemError(ex)) throw;warnings.Skip(key+" · "+name,ex);continue;}
-            yield return item;
+    IEnumerable<string> CandidateNames(Rule rule,MaintenanceResult warnings,CancellationToken token) {
+        if(rule.Id==MenuOrder) {
+            var places=programFolders();
+            if(places.Length!=2 || !places.All(Directory.Exists)) {
+                warnings.Skip(rule.Path,new IOException("Для проверки нужны доступные папки личного и общего меню «Программы»."));
+                yield break;
+            }
+            var queue=new Queue<string>();
+            queue.Enqueue("");
+            while(queue.Count>0) {
+                token.ThrowIfCancellationRequested();
+                string relative=queue.Dequeue();
+                string key=relative.Length==0 ? rule.Path : rule.Path+"\\"+relative;
+                string[] children;
+                try {children=system.RegistrySubkeys(key);}
+                catch(Exception ex) {
+                    if(!CleanupFiles.ItemError(ex)) throw;
+                    warnings.Skip(key,ex);
+                    continue;
+                }
+                foreach(string child in children) {
+                    token.ThrowIfCancellationRequested();
+                    if(!CachePathPart(child)) continue;
+                    string sub=Path.Combine(relative,child);
+                    if(sub.Length>2048) continue;
+                    queue.Enqueue(sub);
+                    yield return sub;
+                }
+            }
+            yield break;
         }
+        string[] names;
+        try {
+            var reader=system as IRegistryValueVisitor;
+            if(rule.Id==MuiCache && reader!=null) {
+                var labels=new List<string>();
+                reader.VisitValues(rule.Path,token,(name,kind)=>{
+                    if(kind==Microsoft.Win32.RegistryValueKind.String) labels.Add(name);
+                });
+                names=labels.ToArray();
+            } else names=rule.Id==AppPaths ? system.RegistrySubkeys(rule.Path) : system.RegistryNames(rule.Path);
+        } catch(Exception ex) {
+            if(!CleanupFiles.ItemError(ex)) throw;
+            warnings.Skip(rule.Path,ex);
+            names=new string[0];
+        }
+        foreach(string name in names) yield return name;
     }
     bool EligibleTarget(RegistryCandidate item) {
         switch(item.Category) {
-            case Startup: return MissingExecutable(item.Before.Text);
-            case Compatibility: return MissingPath(item.Name);
+            case Startup: return MissingExecutable(item.Before.Text,item.Before.Kind=="ExpandString");
+            case Compatibility: return MissingApplication(item.Name);
             case MuiCache: case MenuOrder: return CacheTargetMissing(item);
             case AppPaths:
                 string key=Key(item);
-                return MissingPath(item.Before.Text) && system.RegistryNames(key).SequenceEqual(new[]{""}) && system.RegistrySubkeys(key).Length==0;
+                return MissingApplication(item.Before.Text) && system.RegistryNames(key).SequenceEqual(new[]{""}) && system.RegistrySubkeys(key).Length==0;
             case TypedPaths: case RemoteDesktop: return true;
             default: return false;
         }

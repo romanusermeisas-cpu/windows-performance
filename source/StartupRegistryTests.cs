@@ -85,75 +85,49 @@ public static partial class Tests {
         Check(fake.Writes==2 && !fake.ReadReg(history,"url3").Exists,"Explicit backup-free deletion works with unavailable backup storage");
     }
 
-    static void TestRegistryDiagnostics(string root) {
+    static void TestRegistrySearchScope(string root) {
         var fake=new FakeSystem();
-        var menuRoots=new[]{"Personal programs","Common programs"}.Select(name=>Directory.CreateDirectory(Path.Combine(root,name)).FullName).ToArray();
-        var cleaner=new RegistryCleanup(fake,Path.Combine(root,"Diagnostics"),()=>menuRoots);
-        string exe=Path.Combine(root,"missing sample.exe"), dll=Path.Combine(root,"missing sample.dll");
-        string classes=RegistryDiagnostics.MachineClasses,user=RegistryDiagnostics.UserClasses;
-        string clsid=@"\{12345678-1234-1234-1234-123456789ABC}";
-        string product=new string('A',32);
-        string command="\""+exe+"\" /open";
-        string suffix=Guid.NewGuid().ToString("N");
-        Action<string,string,string> put=(key,name,data)=>fake.Reg[key+"|"+name]=StringValue(data);
-        fake.Reg[RegistryDiagnostics.Shared+"|"+dll]=new RegData {Exists=true,Kind="DWord",Number=3};
-        put(user+@"\.old","","Missing.ProgId");
-        put(user+@"\.good","","Working.ProgId");
-        put(classes+@"\Working.ProgId","","registered");
-        put(classes+@"\CLSID"+clsid+@"\InprocServer32","",dll);
-        put(classes+@"\TypeLib"+clsid+@"\1.0\0\win32","",dll+@"\1");
-        put(classes+@"\Applications\sample.exe\shell\open\command","",command);
-        put(RegistryDiagnostics.Fonts,"Fixture",Path.Combine(root,"missing.otf"));
-        put(RegistryDiagnostics.Help,"sample.chm",root);
-        put(RegistryDiagnostics.Installer+@"\S-1-5-18\Products\"+product+@"\InstallProperties","LocalPackage",Path.Combine(root,"sample.msi"));
-        put(RegistryDiagnostics.Uninstall+@"\Example","UninstallString",command);
-        put(RegistryDiagnostics.Uninstall+@"\Example","InstallLocation",Path.Combine(root,"missing folder"));
-        fake.Reg[RegistryDiagnostics.Menu+"\\"+suffix+"|Order"]=new RegData{Exists=true,Kind="Binary",Bytes="AA=="};
-        put(RegistryDiagnostics.Mui,exe+".FriendlyAppName","Name");
-        put(RegistryDiagnostics.Mui,exe+".ApplicationCompany","Company");
-        put(RegistryDiagnostics.Sounds+@"\.Default\Fixture\.Current","",Path.Combine(root,"missing.wav"));
-        string service=RegistryDiagnostics.Services+@"\Example";
-        fake.Reg[service+"|Type"]=new RegData{Exists=true,Kind="DWord",Number=16};
-        put(service,"ImagePath",command);
-        string apps=RegistryCleanup.Key(RegistryCleanup.AppPaths),run=RegistryCleanup.Key(RegistryCleanup.Startup);
-        put(apps+@"\fixture.exe","",exe);put(run,"Fixture",command);
-        put(run+"Once","Once",command);
+        var cleaner=new RegistryCleanup(fake,Path.Combine(root,"Registry search"));
         string[] ids=RegistryCleanup.Rules.Select(r=>r.Id).ToArray();
-        Check(ids.Length==18 && RegistryCleanup.Rules.Select(r=>r.Title).Distinct(StringComparer.OrdinalIgnoreCase).Count()==18,
-            "All fifteen requested registry categories coexist with the three previous categories without duplicate titles");
+        string[] excluded={"SharedDlls","Extensions","ComClasses","TypeLibraries","Applications","Fonts","Help","Installer","Obsolete","Sounds","Services"};
+        Check(ids.Length==7 && !ids.Intersect(excluded).Any() && ids.All(id=>RegistryCleanup.Key(id).StartsWith(@"HKCU:\")),
+            "All search scopes describe removable values of the current user");
+        string run=RegistryCleanup.Key(RegistryCleanup.Startup),history=RegistryCleanup.Key(RegistryCleanup.TypedPaths);
+        string shared=@"HKLM:\Software\Classes\CLSID\{12345678-1234-1234-1234-123456789ABC}\InprocServer32";
+        fake.Reg[shared+"|"]=StringValue(Path.Combine(root,"missing.dll"));
+        string command="\""+Path.Combine(root,"missing app.exe")+"\" /start";
+        fake.Reg[run+"|Missing"]=StringValue(command);
+        fake.Reg[run+"Once|Installer"]=StringValue(command);
+        var token=System.Threading.CancellationToken.None;
         var warnings=new MaintenanceResult();
-        var rows=cleaner.Find(ids.Concat(ids).ToArray(),warnings,System.Threading.CancellationToken.None);
-        foreach(var rule in RegistryCleanup.Rules.Where(r=>!r.CanClean)) {
-            Check(rows.Any(r=>r.Category==rule.Id && r.Cleanup==null),"Diagnostic registry category reports its exact fixture: "+rule.Id);
-        }
-        Check(rows.Select(r=>r.Location+"\0"+r.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count()==rows.Length &&
-            rows.Count(r=>r.Category=="MuiCache")==2 && rows.Count(r=>r.Category=="Obsolete")==2,
-            "Repeated scopes merge the same registry value and retain different values pointing at the same target");
-        Check(rows.Count(r=>r.Category==RegistryCleanup.Startup)==2 && rows.Count(r=>r.Category==RegistryCleanup.AppPaths)==1 &&
-            rows.Count(r=>r.Cleanup!=null)==5 && rows.Where(r=>r.Category==RegistryCleanup.MenuOrder || r.Category==RegistryCleanup.MuiCache).All(r=>r.Cleanup!=null) &&
-            !rows.Any(r=>r.Path.EndsWith(@"\.good")) && fake.Writes==0,
-            "Existing Run and App Paths results plus three stale cache values are uniquely eligible; shared ProgID is resolved across hives");
-        var bad=new RegistryCandidate {Category="Services",Name="ImagePath",Before=StringValue(command)};
-        Throws(()=>cleaner.Remove(new[]{bad}),"System diagnostics cannot enter the registry deletion engine");
-        Check(fake.Writes==0 && !Directory.Exists(cleaner.Backups),"Rejected diagnostic deletion creates no journal and performs no writes");
-        File.WriteAllText(exe,"inert");File.WriteAllText(dll,"inert");
-        try {
-            var keep=cleaner.Find(new[]{"Services","ComClasses","SharedDlls","MuiCache","TypeLibraries","Applications",RegistryCleanup.Startup,RegistryCleanup.AppPaths},
-                warnings,System.Threading.CancellationToken.None);
-            Check(keep.Length==0,"Existing targets disappear from every relevant diagnostic and cleanup rule");
-        } finally {File.Delete(exe);File.Delete(dll);}
-        for(int i=0;i<450;i++) put(RegistryCleanup.Key(RegistryCleanup.TypedPaths),"url"+(i+1),"fixture");
-        rows=cleaner.Find(new[]{RegistryCleanup.TypedPaths,"Services"},warnings,System.Threading.CancellationToken.None);
-        Check(rows.Length==451 && rows.Last().Category=="Services","Large searches retain every record and still scan later categories past 300");
-        Throws(()=>cleaner.Find(ids,warnings,new System.Threading.CancellationToken(true)),"A cancelled registry search stops before publishing results");
-        put(RegistryDiagnostics.Sounds+@"\.Default\Quiet\.Current","","");
-        put(RegistryDiagnostics.Sounds+@"\.Default\Remote\.Current","",@"\\server\audio\sound.wav");
-        put(RegistryDiagnostics.Sounds+@"\.Default\Variable\.Current","",@"%UNKNOWN%\missing.wav");
-        rows=cleaner.Find(new[]{"Sounds"},warnings,System.Threading.CancellationToken.None);
-        Check(rows.Length==1 && rows[0].Path.Contains("Fixture"),"Silent events, unknown variables and network locations do not produce missing-file findings");
-        var wow=new System.Collections.Generic.List<RegistryFinding>();
-        new RegistryDiagnostics(fake,warnings,System.Threading.CancellationToken.None,wow.Add,true).Scan("ComClasses");
-        Check(wow.Count==1 && wow[0].View32,"Redirected COM registration carries the 32-bit registry view in its result");
+        var rows=cleaner.Find(ids.Concat(ids).ToArray(),warnings,token);
+        Check(rows.Length==1 && rows[0].Name=="Missing" && fake.Writes==0,
+            "All scopes skip missing COM and RunOnce registrations and emit the verified Run value only once");
+        fake.ReadOnlyKeys.Add(run);
+        Check(cleaner.Find(new[]{RegistryCleanup.Startup},warnings,token).Length==0,"Read-only values are excluded at discovery");
+        cleaner.Remove(rows,false);
+        Check(fake.Writes==0 && fake.ReadReg(run,"Missing").Exists,"Losing write access after search also blocks removal");
+        fake.ReadOnlyKeys.Clear();
+        var bad=new RegistryCandidate {Category="ComClasses",Name="server",Before=StringValue(command)};
+        Throws(()=>cleaner.Remove(new[]{bad},false),"Out-of-scope system registrations cannot enter the removal engine");
+        Check(fake.Writes==0 && fake.ReadReg(shared,"").Exists,"Search and rejected removal preserve the COM registration");
+        for(int i=1;i<=450;i++) fake.Reg[history+"|url"+i]=StringValue("fixture");
+        rows=cleaner.Find(new[]{RegistryCleanup.TypedPaths,RegistryCleanup.Startup},warnings,token);
+        Check(rows.Length==451 && rows.Last().Category==RegistryCleanup.Startup,"Large searches include later categories beyond the 300-value confirmation limit");
+        Throws(()=>cleaner.Find(ids,warnings,new System.Threading.CancellationToken(true)),"Cancellation stops a registry search before publishing results");
+        string label="\"%LOCALAPPDATA%\\wp-fixture-"+Guid.NewGuid().ToString("N")+".exe\" /start";
+        fake.Reg[run+"|Expanded"]=new RegData{Exists=true,Kind="ExpandString",Text=label};
+        fake.Reg[run+"|Literal"]=StringValue(label);
+        fake.Reg[run+"|Unknown"]=new RegData{Exists=true,Kind="ExpandString",Text=label.Replace("LOCALAPPDATA","UNKNOWN")};
+        fake.Reg[run+"|Traversal"]=new RegData{Exists=true,Kind="ExpandString",Text=label.Replace("\\wp-fixture","\\..\\wp-fixture")};
+        fake.Reg[run+"|AbsentParentThenDevice"]=StringValue("\""+Path.Combine(root,Guid.NewGuid().ToString("N"),"NUL","example.exe")+"\"");
+        rows=cleaner.Scan(new[]{RegistryCleanup.Startup});
+        Check(rows.Length==2 && rows.Single(r=>r.Name=="Expanded").Before.Text==label,
+            "REG_EXPAND_SZ retains its original command and accepts only an unambiguous missing EXE under a known profile folder");
+        cleaner.Remove(rows.Where(r=>r.Name=="Expanded").ToArray());
+        cleaner.Restore(Directory.GetFiles(cleaner.Backups,"*.json").Single());
+        Check(fake.ReadReg(run,"Expanded").Kind=="ExpandString" && fake.ReadReg(run,"Expanded").Text==label,
+            "Expanded startup cleanup restores its exact unexpanded path, arguments and registry kind");
     }
     static void TestRegistryCacheCleanup(string root) {
         var fake=new FakeSystem();
@@ -161,7 +135,7 @@ public static partial class Tests {
         var cleaner=new RegistryCleanup(fake,Path.Combine(root,"Cache cleanup"),()=>menuRoots);
         var scopes=new[]{RegistryCleanup.MuiCache,RegistryCleanup.MenuOrder};
         string exe=Path.Combine(root,"absent cached app.exe");
-        string title=exe+".FriendlyAppName", company=exe+".ApplicationCompany", mui=RegistryDiagnostics.Mui;
+        string title=exe+".FriendlyAppName", company=exe+".ApplicationCompany", mui=RegistryCleanup.Key(RegistryCleanup.MuiCache);
         fake.Reg[mui+"|"+title]=StringValue("Cached title");
         fake.Reg[mui+"|"+company]=StringValue("Publisher");
         fake.Reg[mui+"|"+exe+".Other"]=StringValue("Keep");
@@ -169,18 +143,18 @@ public static partial class Tests {
         string windowsLabel=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"wp-"+Guid.NewGuid().ToString("N")+".exe.FriendlyAppName");
         fake.Reg[mui+"|"+windowsLabel]=StringValue("System label");
         const string relative=@"Tools\Retired";
-        string menu=RegistryDiagnostics.Menu+"\\"+relative;
+        string menu=RegistryCleanup.Key(RegistryCleanup.MenuOrder)+"\\"+relative;
         var order=new RegData{Exists=true,Kind="Binary",Bytes="AAH/"};
         fake.Reg[menu+"|Order"]=order;
-        string mixed=RegistryDiagnostics.Menu+@"\Other";
+        string mixed=RegistryCleanup.Key(RegistryCleanup.MenuOrder)+@"\Other";
         fake.Reg[mixed+"|Order"]=order;
         fake.Reg[mixed+"|Keep"]=StringValue("sibling");
         fake.Reg[mixed+@"\Child|Keep"]=StringValue("child");
         var found=cleaner.Find(scopes,new MaintenanceResult(),System.Threading.CancellationToken.None);
-        Check(found.Length==6 && found.Count(r=>r.Cleanup!=null)==3 && found.Single(r=>r.Path==mixed).Cleanup==null &&
-            found.Single(r=>r.Name.Contains("oversize")).Cleanup==null && found.Single(r=>r.Name==windowsLabel).Cleanup==null && fake.Writes==0,
-            "Only two known MUI string labels and an isolated binary Order become removable, without changing the registry");
-        var selected=found.Where(r=>r.Cleanup!=null).Select(r=>r.Cleanup).ToArray();
+        Check(found.Length==3 && found.Any(r=>r.Name==title) && found.Any(r=>r.Name==company) &&
+            found.Any(r=>r.Name==relative) && fake.Writes==0,
+            "Only the two known MUI labels and isolated MenuOrder are shown; Windows, oversized and mixed entries are excluded");
+        var selected=found;
         var binary=selected.Single(c=>c.Category==RegistryCleanup.MenuOrder);
         Check(RegistryCleanup.Key(binary)==menu && RegistryCleanup.ValueName(binary)=="Order" && RegistryCleanup.DisplayData(binary).Contains(order.Bytes),
             "The cache preview identifies the exact nested Order value and its original binary bytes");

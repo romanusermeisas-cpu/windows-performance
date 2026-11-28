@@ -11,7 +11,7 @@ sealed partial class MaintenancePanel : UserControl {
     readonly RegistryCleanup registry;
     readonly TabControl tabs = new TabControl { Dock = DockStyle.Fill };
     readonly ResultTable folders=new ResultTable("Места поиска файлов",true,new[]{"Место поиска","Путь"},235,370){Dock=DockStyle.None,Width=635,Height=125};
-    readonly ResultTable registryScopes=new ResultTable("Категории поиска в реестре",true,new[]{"Категория","Доступно","Основной раздел"},245,145,320){Dock=DockStyle.None,Width=635,Height=142};
+    readonly ResultTable registryScopes=new ResultTable("Категории поиска в реестре",true,new[]{"Категория","Раздел реестра"},245,370){Dock=DockStyle.None,Width=635,Height=142};
     readonly NumericUpDown age = new NumericUpDown { Minimum = 1, Maximum = 365, Value = 7, Width = 75, AccessibleName="Минимальный возраст файла в днях" };
     readonly ListView files = Results("Категория", "Файл", "Размер");
     readonly ResultTable keys = RegistryTable(true);
@@ -45,7 +45,7 @@ sealed partial class MaintenancePanel : UserControl {
         DesktopStyle.Navigation(tabs,"Области анализа");
         DesktopStyle.Navigation(diskViews,"Инструменты локального диска");
         fileResults=new CleanupResults(files,"Выберите папки и нажмите «Поиск файлов».");
-        registryResults=new CleanupResults(keys,"Отметьте категории и нажмите «Поиск записей».",registry:true);
+        registryResults=new CleanupResults(keys,"Отметьте категории и нажмите «Поиск записей».");
         var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(12) };
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 87));
@@ -67,7 +67,7 @@ sealed partial class MaintenancePanel : UserControl {
 
         folders.Items.AddRange(CleanupFiles.Folders().Select(f=>ResultTable.Row(f,f.Title,f.Path)).ToArray());
         if (folders.Items.Count>0) folders.Items[0].Checked=true;
-        registryScopes.Items.AddRange(RegistryCleanup.Rules.Select(rule=>ResultTable.Row(rule.Id,rule.Title,rule.CanClean?"Выборочная очистка":"Диагностика",rule.Path)).ToArray());
+        registryScopes.Items.AddRange(RegistryCleanup.Rules.Select(rule=>ResultTable.Row(rule.Id,rule.Title,rule.Path)).ToArray());
         volumes.CreateTable=()=>new ResultTable("Локальные диски",false,new[]{"Том","Файловая система","Свободно","Всего"},75,155,130,130);
         volumes.CreateRow=item=>{
             var v=(Volume)item;
@@ -189,14 +189,13 @@ sealed partial class MaintenancePanel : UserControl {
         var list=(ListView)sender;
         var results=list==files ? fileResults : registryResults;
         int delta=change.NewValue==CheckState.Checked ? 1 : -1;
-        bool diagnostic=list==keys && ((RegistryFinding)list.Items[change.Index].Tag).Cleanup==null;
-        UpdateCheckedCounts(list,results.SelectedCount+delta,results.SelectedDiagnostics+(diagnostic ? delta : 0));
+        UpdateCheckedCounts(list,results.SelectedCount+delta);
     }
-    void UpdateCheckedCounts(ListView list,int selected,int diagnostics) {
+    void UpdateCheckedCounts(ListView list,int selected) {
         if(list==keys) {
-            registryResults.SetSelection(selected,diagnostics);
+            registryResults.SetSelection(selected);
             reviewKeys.Enabled=selected>0;
-            removeKeys.Enabled=selected>diagnostics;
+            removeKeys.Enabled=selected>0;
         } else {
             fileResults.SetSelection(selected);
             removeFiles.Enabled=selected>0;
@@ -238,13 +237,12 @@ sealed partial class MaintenancePanel : UserControl {
         marking = true;
         list.BeginUpdate();
         bool changed=false;
-        int marked=0, diagnostics=0;
+        int marked=0;
         try {
             foreach(ListViewItem row in list.Items) {
-                bool diagnostic=list==keys && ((RegistryFinding)row.Tag).Cleanup==null;
                 bool value=ResultTable.Marked(mode,row.Checked);
-                if(cleanupLimit.HasValue) value=value && !diagnostic && marked<cleanupLimit.Value;
-                if(value) {marked++;if(diagnostic) diagnostics++;}
+                if(cleanupLimit.HasValue) value=value && marked<cleanupLimit.Value;
+                if(value) marked++;
                 if(value==row.Checked) continue;
                 row.Checked=value;
                 changed=true;
@@ -253,7 +251,7 @@ sealed partial class MaintenancePanel : UserControl {
         finally {
             list.EndUpdate();
             marking = false;
-            if(list==files || list==keys) UpdateCheckedCounts(list,marked,diagnostics);
+            if(list==files || list==keys) UpdateCheckedCounts(list,marked);
             else if(changed && list==folders) ClearFiles();
             else if(changed && list==registryScopes) ClearKeys();
         }
@@ -346,47 +344,43 @@ sealed partial class MaintenancePanel : UserControl {
             keys.BeginUpdate();
             try {keys.Items.AddRange(findings.Select(RegistryRow).ToArray());}
             finally {keys.EndUpdate();}
-            registryResults.FinishSearch("В проверенных разделах подходящих записей нет.");
-            int available=findings.Count(r=>r.Cleanup!=null);
-            status.Text="Найдено записей: "+findings.Length.ToString("N0")+". Доступно для очистки: "+available.ToString("N0")+
-                ". Только диагностика: "+(findings.Length-available).ToString("N0")+".";
-            markRegistryBatch.Visible=available>RegistryCleanup.MaxEntries;
-            if(available>RegistryCleanup.MaxEntries) status.AppendText(" За одно подтверждение можно удалить до "+RegistryCleanup.MaxEntries+" значений.");
+            string empty="В проверенных разделах подходящих записей нет.";
+            registryResults.FinishSearch(empty);
+            status.Text=findings.Length==0 ? empty : "Доступно для очистки: "+findings.Length.ToString("N0")+".";
+            markRegistryBatch.Visible=findings.Length>RegistryCleanup.MaxEntries;
+            if(findings.Length>RegistryCleanup.MaxEntries) status.AppendText(" За одно подтверждение можно удалить до "+RegistryCleanup.MaxEntries+" значений.");
             if(warnings.Skipped>0) status.AppendText(Environment.NewLine+"Частичный результат. Пропущено: "+warnings.Skipped+Environment.NewLine+String.Join(Environment.NewLine,warnings.Issues));
         });
     }
 
     static ResultTable RegistryTable(bool checks) {
         return new ResultTable(checks ? "Найденные значения реестра" : "Выбранные значения реестра",checks,
-            new[]{"Категория","Действие","Имя значения","Причина","Данные","Раздел реестра"},235,125,195,310,260,450);
+            new[]{"Категория","Имя значения","Причина","Данные","Раздел реестра"},235,195,310,260,450);
     }
 
-    static ListViewItem RegistryRow(RegistryFinding finding) {
-        return ResultTable.Row(finding,RegistryCleanup.Definition(finding.Category).Title,
-            finding.Cleanup==null ? "Диагностика" : "Можно удалить",finding.Label,finding.Explanation,finding.Data,finding.Location);
+    static ListViewItem RegistryRow(RegistryCandidate item) {
+        var rule=RegistryCleanup.Definition(item.Category);
+        return ResultTable.Row(item,rule.Title,RegistryCleanup.DisplayName(item),rule.Reason,RegistryCleanup.DisplayData(item),RegistryCleanup.Key(item));
     }
 
     Form RegistryReviewDialog() {
         var table=RegistryTable(false);
-        table.Items.AddRange(keys.CheckedItems.Cast<ListViewItem>().Select(row=>RegistryRow((RegistryFinding)row.Tag)).ToArray());
+        table.Items.AddRange(keys.CheckedItems.Cast<ListViewItem>().Select(row=>RegistryRow((RegistryCandidate)row.Tag)).ToArray());
         return ResultTable.Dialog("Просмотр выбранных записей","Выбрано записей: "+table.Items.Count.ToString("N0")+
             ". Выделите строку, чтобы прочитать причину и полный путь в реестре.",table);
     }
 
     async Task RemoveKeys(Action<Form> onPreview = null) {
-        var findings=keys.CheckedItems.Cast<ListViewItem>().Select(row=>(RegistryFinding)row.Tag).ToArray();
-        var selected=findings.Select(f=>f.Cleanup).Where(candidate=>candidate!=null).ToArray();
-        if (selected.Length == 0) { status.Text = "Для удаления отметьте значения с действием «Можно удалить»."; return; }
+        var selected=keys.CheckedItems.Cast<ListViewItem>().Select(row=>(RegistryCandidate)row.Tag).ToArray();
+        if(selected.Length==0) {status.Text="Отметьте значения для удаления.";return;}
         if(selected.Length>RegistryCleanup.MaxEntries) {
             status.Text="К удалению выбрано "+selected.Length+". Нажмите «"+markRegistryBatch.Text+"», чтобы выбрать первую группу в текущем порядке сортировки.";
             return;
         }
         var preview=new ResultTable("Выбранные записи",false,new[]{"Раздел реестра","Имя значения","Исходные данные","Причина удаления"},420,145,290,300);
-        preview.Items.AddRange(findings.Where(f=>f.Cleanup!=null).Select(f=>ResultTable.Row(f.Cleanup,RegistryCleanup.Key(f.Cleanup),
-            RegistryCleanup.DisplayName(f.Cleanup),RegistryCleanup.DisplayData(f.Cleanup),f.Reason)).ToArray());
-        int diagnostics=findings.Length-selected.Length;
-        string note=diagnostics==0 ? "" : "Только диагностика: "+diagnostics.ToString("N0")+". Эти записи останутся в реестре. ";
-        var choice=ShowPlan(note+"Удалить перечисленные в таблице значения реестра? «Не сохранять» удалит их без резервной копии. Откат этой операции через программу будет недоступен.",
+        preview.Items.AddRange(selected.Select(item=>ResultTable.Row(item,RegistryCleanup.Key(item),RegistryCleanup.DisplayName(item),
+            RegistryCleanup.DisplayData(item),RegistryCleanup.Definition(item.Category).Reason)).ToArray());
+        var choice=ShowPlan("Удалить перечисленные в таблице значения реестра? «Не сохранять» удалит их без резервной копии. Откат этой операции через программу будет недоступен.",
             preview,onPreview,"Сохранить и удалить","Не сохранять");
         if(choice!=DialogResult.OK && choice!=DialogResult.No) return;
         bool saveBackup=choice==DialogResult.OK;
@@ -560,48 +554,38 @@ sealed partial class MaintenancePanel : UserControl {
         verify(registryScopes.CheckedItems.Count==0 && keys.Items.Count==0,"Registry category selection and clearing never initiate a search");
         var registryFixture = new RegistryCandidate { Category=RegistryCleanup.TypedPaths, Name="url1",
             Before=new RegData { Exists=true, Kind="String", Text=@"C:\Fixture" } };
-        var diagnosticFinding=new RegistryFinding {Category="Services",Path=RegistryDiagnostics.Services,
-            Name="ImagePath",Data="fixture.exe",Reason="Тест"};
-        keys.Items.Add(RegistryRow(diagnosticFinding));
         for(int i=0;i<=RegistryCleanup.MaxEntries;i++) {
             var item=new RegistryCandidate{Category=RegistryCleanup.TypedPaths,Name="url"+(i+1),Before=registryFixture.Before};
-            keys.Items.Add(RegistryRow(RegistryFinding.ForCleanup(item)));
+            keys.Items.Add(RegistryRow(item));
         }
         Mark(keys,MarkMode.All);
-        verify(keys.CheckedItems.Count==RegistryCleanup.MaxEntries+2,"Select all includes registry results beyond a cleanup batch");
+        verify(keys.CheckedItems.Count==RegistryCleanup.MaxEntries+1,"Select all includes registry results beyond a cleanup batch");
         bool overLimitPreview=false;
         await RemoveKeys(dialog=>{overLimitPreview=true;dialog.Close();});
         verify(!overLimitPreview && status.Text.Contains(markRegistryBatch.Text),"A selection above the eligible batch limit stops before confirmation");
         Mark(keys,MarkMode.All,RegistryCleanup.MaxEntries);
-        verify(keys.CheckedItems.Count==RegistryCleanup.MaxEntries && !keys.Items[0].Checked && keys.Items[1].Checked &&
-            !keys.Items[keys.Items.Count-1].Checked && registryResults.SelectedDiagnostics==0,
-            "One registry batch replaces a mixed selection with the first eligible rows in display order");
+        verify(keys.CheckedItems.Count==RegistryCleanup.MaxEntries && keys.Items[0].Checked &&
+            !keys.Items[keys.Items.Count-1].Checked,"The cleanup batch selects the first 300 displayed rows");
         ClearKeys();
         for(int i=1;i<=9;i++) {
             var item=new RegistryCandidate{Category=RegistryCleanup.TypedPaths,Name="url"+i,Before=registryFixture.Before};
-            keys.Items.Add(RegistryRow(RegistryFinding.ForCleanup(item)));
+            keys.Items.Add(RegistryRow(item));
         }
-        var diagnostic=keys.Items.Add(RegistryRow(diagnosticFinding));
-        keys.Items.Add(RegistryRow(new RegistryFinding{Category="Fonts",Path=RegistryDiagnostics.Fonts,Name="Font",Data="font.ttf",Reason="Тест"}));
         keys.SortColumn(0);
         reviewKeys.Parent.Controls.OfType<Button>().Single(b=>b.Text=="Выбрать всё").PerformClick();
-        verify(keys.CheckedItems.Count==11 && registryResults.SelectedCount==11 && registryResults.SelectedDiagnostics==2 &&
-            registryResults.Summary.Contains("к удалению 9") && reviewKeys.Enabled && removeKeys.Enabled,
-            "Select all checks eleven sorted findings including two diagnostic rows alongside nine eligible rows");
+        verify(keys.CheckedItems.Count==9 && registryResults.SelectedCount==9 && reviewKeys.Enabled && removeKeys.Enabled,
+            "Every displayed row can be selected for removal");
         Mark(keys,MarkMode.Invert);
         verify(keys.CheckedItems.Count==0 && !reviewKeys.Enabled && !removeKeys.Enabled,"Inverting all registry marks clears both actions");
-        diagnostic.Checked=true;
-        verify(diagnostic.Checked && reviewKeys.Enabled && !removeKeys.Enabled && registryResults.SelectedDiagnostics==1,
-            "An individually selected diagnostic can be reviewed without enabling deletion");
+        var firstCandidate=keys.Items.Cast<ListViewItem>().Single(row=>((RegistryCandidate)row.Tag).Name=="url1");
+        firstCandidate.Checked=true;
         using(var dialog=RegistryReviewDialog()) {
             var grid=(TableLayoutPanel)dialog.Controls[0];
             var table=(ResultTable)grid.GetControlFromPosition(0,1);
-            verify(table.Items.Count==1 && table.Items[0].Tag==diagnosticFinding && !table.CheckBoxes &&
+            verify(table.Items.Count==1 && table.Items[0].Tag==firstCandidate.Tag && !table.CheckBoxes &&
                 ((FlowLayoutPanel)grid.GetControlFromPosition(0,3)).Controls.Count==1,
-                "Read-only review includes the selected diagnostic and offers only a close action");
+                "Read-only review includes the selected value and offers only a close action");
         }
-        var firstCandidate=keys.Items.Cast<ListViewItem>().Single(row=>((RegistryFinding)row.Tag).Name=="url1");
-        firstCandidate.Checked=true;
         bool registryPreview = false;
         await RemoveKeys(dialog => {
             var grid = (TableLayoutPanel)dialog.Controls[0];
@@ -610,15 +594,12 @@ sealed partial class MaintenancePanel : UserControl {
                 dialog.AcceptButton == dialog.CancelButton;
             list.Items[0].Selected=true;
             var full=(TextBox)grid.GetControlFromPosition(0,2);
-            registryPreview=registryPreview && full.Text.Contains(registryFixture.Before.Text) &&
-                ((Label)grid.GetControlFromPosition(0,0)).Text.Contains("Только диагностика: 1");
+            registryPreview=registryPreview && full.Text.Contains(registryFixture.Before.Text);
             dialog.CancelButton.PerformClick();
         });
-        verify(registryPreview && keys.CheckedItems.Count==2,"Mixed confirmation lists only the exact eligible key, value and original data; cancellation retains all marks");
+        verify(registryPreview && keys.CheckedItems.Count==1,"Confirmation lists the exact selected value and cancellation retains its mark");
         firstCandidate.Checked=false;
-        verify(!removeKeys.Enabled && reviewKeys.Enabled,"Unchecking the last removable row leaves only the read-only action enabled");
-        Mark(keys,MarkMode.None);
-        verify(registryResults.SelectedCount==0 && !reviewKeys.Enabled && !removeKeys.Enabled,"Clearing registry selection includes diagnostic rows");
+        verify(registryResults.SelectedCount==0 && !removeKeys.Enabled && !reviewKeys.Enabled,"Unchecking the last row clears both actions");
         ClearKeys();
         tabs.SelectedIndex = 0;
         await LoadVolumes();

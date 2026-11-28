@@ -9,7 +9,7 @@ using System.Windows.Forms;
 
 namespace WindowsPerformance {
 public static class Program {
-    internal const string ProductVersion="2.7.1";
+    internal const string ProductVersion="2.7.2";
     public static Option[] Catalog() {
         using(Stream s=Assembly.GetExecutingAssembly().GetManifestResourceStream("catalog.json"))
         using(var r=new StreamReader(s,Encoding.UTF8))return Util.Json().Deserialize<Option[]>(r.ReadToEnd());

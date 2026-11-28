@@ -11,31 +11,25 @@ enum MarkMode { All, None, Invert }
 sealed class CleanupResults : Panel {
     readonly ListView table;
     readonly string initial;
-    readonly bool registry;
     readonly Label summary=new Label {Dock=DockStyle.Top,AutoSize=false,Height=28,TextAlign=ContentAlignment.MiddleLeft,
         BackColor=DesktopStyle.Tint,ForeColor=DesktopStyle.Ink,Padding=new Padding(8,0,0,0)};
     internal int SelectedCount {get;private set;}
-    internal int SelectedDiagnostics {get;private set;}
     internal string Summary {get {return summary.Text;}}
-    internal CleanupResults(ListView table,string initial,bool registry=false) {
-        this.table=table;this.initial=initial;this.registry=registry;Dock=DockStyle.Fill;
+    internal CleanupResults(ListView table,string initial) {
+        this.table=table;this.initial=initial;Dock=DockStyle.Fill;
         summary.AccessibleName=table.AccessibleName+" — сводка";
         Controls.Add(table);Controls.Add(summary);
         Reset();
     }
-    internal void Reset() {SelectedCount=0;SelectedDiagnostics=0;summary.Text=initial;}
+    internal void Reset() {SelectedCount=0;summary.Text=initial;}
     internal void FinishSearch(string empty) {
         if(table.Items.Count==0) summary.Text=empty;
         else SetSelection(0);
     }
-    internal void SetSelection(int selected,int diagnostics=0) {
+    internal void SetSelection(int selected) {
         SelectedCount=selected;
-        SelectedDiagnostics=diagnostics;
         if(table.Items.Count>0)
-            summary.Text=registry
-                ? String.Format("Найдено {0:N0}   ·   Выбрано {1:N0}   ·   Из них к удалению {2:N0}   ·   Только диагностика {3:N0}",
-                    table.Items.Count,selected,selected-diagnostics,diagnostics)
-                : "Найдено: "+table.Items.Count.ToString("N0")+"     ·     Выбрано для проверки удаления: "+selected.ToString("N0");
+            summary.Text="Найдено: "+table.Items.Count.ToString("N0")+"     ·     Выбрано для проверки удаления: "+selected.ToString("N0");
     }
 }
 

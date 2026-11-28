@@ -31,6 +31,8 @@ public class FakeSystem : ISystem, INvidiaProfile {
         return Reg.Keys.Where(k=>k.StartsWith(prefix,StringComparison.OrdinalIgnoreCase))
             .Select(k=>k.Substring(prefix.Length).Split('\\','|')[0]).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
+    internal readonly HashSet<string> ReadOnlyKeys=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    public bool CanRemoveRegistryValue(string path) {return !ReadOnlyKeys.Contains(path);}
     public string[] RegistryNames(string p){return Reg.Keys.Where(k=>k.StartsWith(p+"|",StringComparison.Ordinal)).Select(k=>k.Substring(p.Length+1)).ToArray();}
     public void WriteReg(string p,string n,RegData r){Tick();if(r.Exists)Reg[p+"|"+n]=Copy(r);else Reg.Remove(p+"|"+n);
         if(n=="DelayedAutoStart" && p.StartsWith(@"HKLM:\SYSTEM\CurrentControlSet\Services\")){string name=p.Substring(p.LastIndexOf('\\')+1);if(Services.ContainsKey(name))Services[name].Delayed=Copy(r);}
@@ -547,7 +549,7 @@ public static partial class Tests {
             TestDiskAnalysis(root);
             TestRegistryCategories(root);
         TestRegistryWithoutBackup(root);
-        TestRegistryDiagnostics(root);
+        TestRegistrySearchScope(root);
         TestRegistryCacheCleanup(root);
             TestStartupEntries(root);
             TestComputerInfo();

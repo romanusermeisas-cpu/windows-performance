@@ -309,41 +309,42 @@ sealed partial class MaintenancePanel {
                 await panel.FindKeys();
                 verify(panel.registryResults.Summary.Contains("подходящих записей нет") && !panel.removeKeys.Enabled,
                     "A finished empty registry search has a distinct outcome and no removal action");
-                panel.registryScopes.Items.Cast<ListViewItem>().Single(r=>(string)r.Tag=="Fonts").Checked=true;
+                const string fonts=@"HKLM:\Software\Microsoft\Windows NT\CurrentVersion\Fonts";
+                verify(!panel.registryScopes.Items.Cast<ListViewItem>().Any(r=>(string)r.Tag=="Fonts"),"Read-only registry categories are absent from the scope selector");
                 panel.registryScopes.Items.Cast<ListViewItem>().Single(r=>(string)r.Tag==RegistryCleanup.MuiCache).Checked=true;
-                fake.Reg[RegistryDiagnostics.Fonts+"|Fixture"]=new RegData {Exists=true,Kind="String",Text=Path.Combine(fixture,"missing.otf")};
+                fake.Reg[fonts+"|Fixture"]=new RegData {Exists=true,Kind="String",Text=Path.Combine(fixture,"missing.otf")};
                 foreach(string button in new[]{"Не сохранять","Сохранить и удалить"}) {
                     fake.Reg[key+"|url1"]=new RegData {Exists=true,Kind="String",Text="fixture"};
-                    fake.Reg[RegistryDiagnostics.Mui+"|"+label]=new RegData {Exists=true,Kind="String",Text="Подпись приложения"};
+                    fake.Reg[RegistryCleanup.Key(RegistryCleanup.MuiCache)+"|"+label]=new RegData {Exists=true,Kind="String",Text="Подпись приложения"};
                     await panel.FindKeys();
                     panel.Mark(panel.keys,MarkMode.All);
                     bool exactPlan=false;
                     await panel.RemoveKeys(dialog=>{
                         var grid=(TableLayoutPanel)dialog.Controls[0];
                         var table=(ResultTable)grid.GetControlFromPosition(0,1);
-                        exactPlan=table.Items.Count==2 && table.Items.Cast<ListViewItem>().Any(row=>row.Text==RegistryDiagnostics.Mui &&
+                        exactPlan=table.Items.Count==2 && table.Items.Cast<ListViewItem>().Any(row=>row.Text==RegistryCleanup.Key(RegistryCleanup.MuiCache) &&
                             row.SubItems[1].Text==label && row.SubItems[2].Text=="Подпись приложения" && row.SubItems[3].Text.Contains("EXE"));
                         dialog.Close();
                     });
-                    verify(exactPlan && fake.ReadReg(RegistryDiagnostics.Mui,label).Exists && fake.ReadReg(key,"url1").Exists &&
-                        panel.keys.CheckedItems.Count==3 && !Directory.Exists(panel.registry.Backups),
+                    verify(exactPlan && fake.ReadReg(RegistryCleanup.Key(RegistryCleanup.MuiCache),label).Exists && fake.ReadReg(key,"url1").Exists &&
+                        panel.keys.CheckedItems.Count==2 && !Directory.Exists(panel.registry.Backups),
                         "Closing the preview preserves selection and creates no backup before choosing: "+button);
                     await panel.RemoveKeys(dialog=>{
                         var grid=(TableLayoutPanel)dialog.Controls[0];
                         var buttons=(FlowLayoutPanel)grid.GetControlFromPosition(0,3);
                         buttons.Controls.OfType<Button>().Single(b=>b.Text==button).PerformClick();
                     });
-                    verify(!fake.ReadReg(key,"url1").Exists && !fake.ReadReg(RegistryDiagnostics.Mui,label).Exists && panel.keys.Items.Count==0,
+                    verify(!fake.ReadReg(key,"url1").Exists && !fake.ReadReg(RegistryCleanup.Key(RegistryCleanup.MuiCache),label).Exists && panel.keys.Items.Count==0,
                         "Only the explicit registry choice commits deletion of history and the stale MUI label: "+button);
-                    verify(fake.ReadReg(RegistryDiagnostics.Fonts,"Fixture").Exists && !panel.removeKeys.Enabled && !panel.reviewKeys.Enabled,
-                        "Mixed cleanup preserves the diagnostic registry value and resets both actions: "+button);
+                    verify(fake.ReadReg(fonts,"Fixture").Exists && !panel.removeKeys.Enabled && !panel.reviewKeys.Enabled,
+                        "Cleanup preserves the out-of-scope registry value and resets both actions: "+button);
                     if(button=="Не сохранять")
                         verify(!Directory.Exists(panel.registry.Backups) && panel.status.Text.Contains("без резервной копии"),
                             "The no-backup button creates no journal and reports backup-free cleanup");
                     else {
                         string copy=Directory.GetFiles(panel.registry.Backups,"*.json").Single();
                         panel.registry.Restore(copy);
-                        verify(fake.ReadReg(key,"url1").Text=="fixture" && fake.ReadReg(RegistryDiagnostics.Mui,label).Text=="Подпись приложения" && panel.status.Text.Contains(copy),
+                        verify(fake.ReadReg(key,"url1").Text=="fixture" && fake.ReadReg(RegistryCleanup.Key(RegistryCleanup.MuiCache),label).Text=="Подпись приложения" && panel.status.Text.Contains(copy),
                             "The save button still creates a restorable journal after a previous backup-free cleanup");
                     }
                 }

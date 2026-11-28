@@ -68,7 +68,7 @@ sealed class StartupEntries {
                     Target=value.Kind=="String" || value.Kind=="ExpandString" ? value.Text??"" : "Тип "+value.Kind,
                     Status=key.EndsWith("RunOnce") ? "Однократный запуск" : "Зарегистрировано"};
                 if(row.Saved || key==UserRun) ReadDestination(row,result);
-                if(ValidValue(name,value) && RegistryCleanup.MissingExecutable(value.Text)) row.Status+=" · EXE отсутствует";
+                if(ValidValue(name,value) && RegistryCleanup.MissingExecutable(value.Text,value.Kind=="ExpandString")) row.Status+=" · EXE отсутствует";
                 result.Rows.Add(row);
             } catch(Exception ex) {if(!CleanupFiles.ItemError(ex)) throw;result.Issues.Add(key+" · "+name+" — "+ex.Message);}
         }
